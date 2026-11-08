@@ -481,7 +481,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ec9a
 @keyframes npu{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.npop,.npop .nbx{animation:none}}
 /* Technical Catalogue popup: full-width tables, readable text, no sideways scrolling */
-#pop-technical .box.wide{padding-left:clamp(14px,2vw,32px);padding-right:clamp(14px,2vw,32px)}
+#pop-technical .box.wide{padding-left:clamp(16px,2vw,32px);padding-right:clamp(14px,2vw,32px)}
 #pop-technical table.t{min-width:0;width:100%;table-layout:auto}
 #pop-technical table.t th,#pop-technical table.t td{white-space:normal;overflow-wrap:anywhere;padding:9px 10px;line-height:1.35}
 #pop-technical table.t th{font-size:13px;letter-spacing:.3px}
