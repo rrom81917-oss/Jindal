@@ -1,0 +1,23 @@
+(function(){
+var P=document.getElementById("pop-technical"),T=P&&P.querySelector(".tech"),Q=document.getElementById("tsQ");
+if(!T||!Q)return;
+var no=document.createElement("div");no.id="tsNo";no.textContent="No match found in the technical catalogue.";T.parentNode.insertBefore(no,T.nextSibling);
+function blocks(){var b=[];[].forEach.call(T.children,function(c){if(c.id==="tnew"){[].forEach.call(c.children,function(x){b.push(x)})}else b.push(c)});return b}
+function clr(){[].forEach.call(T.querySelectorAll("mark.ts"),function(m){var p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize()});[].forEach.call(T.querySelectorAll(".ts-hide"),function(e){e.classList.remove("ts-hide")})}
+function hl(root,q){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),a=[],n;while(n=w.nextNode())a.push(n);
+ a.forEach(function(t){var x=t.nodeValue,l=x.toLowerCase(),i=l.indexOf(q);if(i<0)return;var f=document.createDocumentFragment(),p=0;
+  while(i>=0){f.appendChild(document.createTextNode(x.slice(p,i)));var m=document.createElement("mark");m.className="ts";m.textContent=x.slice(i,i+q.length);f.appendChild(m);p=i+q.length;i=l.indexOf(q,p)}
+  f.appendChild(document.createTextNode(x.slice(p)));t.parentNode.replaceChild(f,t)})}
+function run(){clr();var q=Q.value.trim().toLowerCase(),any=false;
+ if(!q){no.classList.remove("on");return}
+ blocks().forEach(function(b){var h=b.querySelector("h2,h3"),ht=h?h.textContent.toLowerCase():"";
+  if(b.textContent.toLowerCase().indexOf(q)<0){b.classList.add("ts-hide");return}
+  any=true;
+  var rows=b.querySelectorAll("tbody tr,table tr");
+  if(rows.length&&ht.indexOf(q)<0){[].forEach.call(rows,function(r){if(r.parentNode.tagName==="THEAD"||r.querySelector("th"))return;if(r.textContent.toLowerCase().indexOf(q)<0)r.classList.add("ts-hide")})}
+  hl(b,q)});
+ no.classList.toggle("on",!any);
+ var f=T.querySelector("mark.ts");if(f&&f.scrollIntoView)f.scrollIntoView({block:"center",behavior:"smooth"})}
+var tm;Q.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(run,180)});
+Q.addEventListener("search",run);
+})();
