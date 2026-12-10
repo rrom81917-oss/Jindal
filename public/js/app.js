@@ -207,8 +207,8 @@ function render(){
    h+=`<h2 class="gh">${esc(s[0])} <small>· ${esc(c[0])} · ${esc(c[1])}</small></h2>${SD[s[0]]?`<p class="sd">${esc(SD[s[0]])}</p>`:""}`;
    items.forEach(p=>{n++;const d=det(p),on=enq.includes(p),k=PI[p];
     h+=`<article class="pa ${on?'sel':''}"><h3><a href="#item-${k}">${n}) ${esc(p)}</a></h3><div class="pb"><a class="th" href="#item-${k}" aria-label="Details of ${esc(p)}">${TH(icn(p,i),p)}</a><div class="pt">
-<p><b>Material / Grade:</b> ${esc(d.mat)}</p><p><b>Standard:</b> ${esc(d.std)}</p><p><b>Size Range:</b> ${esc(d.size)}</p><p><b>Applications:</b> ${esc(d.use)}</p><p><b>Price:</b> ${esc(PR(p))}</p>
-<div class="row"><a class="btn sm out" href="#item-${k}">Catalogue + Details »</a><button class="btn sm ${on?'alt':''}" type="button" data-act="tog" data-i="${k}">${on?'✓ Added to Enquiry':'+ Add to Enquiry'}</button><button class="btn sm wa" type="button" data-act="q" data-i="${k}">Get Quote</button></div></div></div></article>`})})});
+<p><b>Material / Grade:</b> ${esc(d.mat)}</p><p><b>Standard:</b> ${esc(d.std)}</p><p><b>Size Range:</b> ${esc(d.size)}</p><p><b>Applications:</b> ${esc(d.use)}</p><p><b>Price:</b> ${esc(PR(p))}</p>${window.RFQ?RFQ.cardInfo(P[k]):""}
+<div class="row"><a class="btn sm out" href="#item-${k}">Catalogue + Details »</a><button class="btn sm ${on?'alt':''}" type="button" data-act="tog" data-i="${k}">${on?'✓ In RFQ':'+ Add to RFQ'}</button>${window.RFQ?RFQ.cardBtns(k):""}<button class="btn sm out" type="button" data-act="q" data-i="${k}">Get Quote</button></div></div></div></article>`})})});
  $("out").innerHTML=h||(q?"<p>No product found. Contact us for your custom requirement.</p>":"");
  $("cnt").textContent=enq.length}
 
@@ -222,17 +222,18 @@ function showDetail(i){
  let h=`<div class="bc"><a href="#home">Home</a> / <a href="#products">Products</a> / ${esc(c[0])} / <b>${esc(p.n)}</b></div>
 <div class="dh"><div class="dth">${TH(icn(p.n,p.c),p.n)}</div>
 <div class="di"><h1>${esc(p.n)}</h1><p class="cat">${esc(c[0])} · ${esc(s[0])} · ${esc(c[1])}</p>
-<table class="dtl">${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("")}</table>
-<div class="row"><button class="btn ${on?'alt':''}" type="button" data-act="tog" data-i="${i}">${on?'✓ Added to Enquiry':'+ Add to Enquiry'}</button><a class="btn wa" href="https://wa.me/${PH}?text=${encodeURIComponent(wam)}" target="_blank" rel="noopener">Quote on WhatsApp</a><button class="btn out" type="button" data-act="q" data-i="${i}">Send Enquiry</button><a class="btn out" href="#products">« Back to Products</a></div></div></div>`;
+<table class="dtl">${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("")}</table>${window.RFQ?RFQ.detailInfo(p.n,i):""}
+<div class="row"><button class="btn ${on?'alt':''}" type="button" data-act="tog" data-i="${i}">${on?'✓ In RFQ':'+ Add to RFQ'}</button>${window.RFQ?`<button class="btn wa" type="button" data-act="wa" data-i="${i}">WhatsApp Price &amp; Specs</button>`:`<a class="btn wa" href="https://wa.me/${PH}?text=${encodeURIComponent(wam)}" target="_blank" rel="noopener">Quote on WhatsApp</a>`}<button class="btn out" type="button" data-act="q" data-i="${i}">Send Enquiry</button><a class="btn out" href="#products">« Back to Products</a></div>${window.RFQ?RFQ.detailTools(i):""}</div></div>`;
  if(chips.length)h+=`<div class="dsec"><h2>Applications</h2><ul class="chips">${chips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
  if(keys.length)h+=`<div class="dsec"><h2>Chemical composition and strength (typical)</h2><div class="tw"><table class="t">${tbl(GH,keys.map(k=>["SS "+k,...GC[k]]))}</table></div><p class="note">Typical limits per ASTM A240 / A312 / B677. Chemistry in weight %, strength in MPa.</p></div>`;
  if(!OV[p.n]&&isSSPipe(p.n))h+=`<div class="dsec"><h2>Pipe sizes and wall thickness</h2><div class="tw"><table class="t">${tbl(PH2,PS)}</table></div><p class="note">ASME B36.19M stainless schedules, wall in mm. Other schedules and custom walls on request.</p></div>`;
  h+=extra(p.n);
+ if(window.RFQ)h+=RFQ.charts(p.n,h);
  if(rel.length)h+=`<div class="dsec"><h2>More in ${esc(s[0])}</h2><div class="rel">${rel.map(x=>`<a href="#item-${PI[x.n]}">${esc(x.n)}</a>`).join("")}</div></div>`;
  $("dv").innerHTML=h}
 
 /* router */
-const HOME_IDS=["home","welcome","flip","gallery","infra","expect","motosec"];
+const HOME_IDS=["home","welcome","buyers","flip","gallery","certifications","engineering","infra","expect","motosec"];
 function setView(v){
  HOME_IDS.forEach(id=>{const e=$(id);if(e)e.hidden=(v==="detail")});
  const pr=$("products");if(pr)pr.hidden=(v==="detail"||v==="home")}
@@ -247,12 +248,12 @@ function route(){
 addEventListener("hashchange",route);
 
 /* enquiry */
-function msg(){return `Quote Request – Jindal Steel & Pipe Fitting\nName: ${$("n").value.trim()||"-"}\nMobile: ${$("mo").value.trim()||"-"}\nCompany/City: ${$("ci").value.trim()||"-"}\n\nProducts:\n${enq.map((p,i)=>`${i+1}. ${p}${sp(p).length?" ("+sp(p).join("; ")+")":""}`).join("\n")||"-"}\n\nDetails: ${$("d").value.trim()||"-"}`}
+function msg(){if(window.RFQ)return RFQ.text();return `Quote Request – Jindal Steel & Pipe Fitting\nName: ${$("n").value.trim()||"-"}\nMobile: ${$("mo").value.trim()||"-"}\nCompany/City: ${$("ci").value.trim()||"-"}\n\nProducts:\n${enq.map((p,i)=>`${i+1}. ${p}${sp(p).length?" ("+sp(p).join("; ")+")":""}`).join("\n")||"-"}\n\nDetails: ${$("d").value.trim()||"-"}`}
 function updWA(){const t=msg();$("wa").href=`https://wa.me/${PH}?text=${encodeURIComponent(t)}`;$("pv").value=t}
-function drawList(){$("el").innerHTML=enq.length?enq.map((p,i)=>`<div><span>${esc(p)}${sp(p).length?`<small>${esc(sp(p).join(" · "))}</small>`:""}</span><span><button type="button" class="ed" data-ed="${i}" aria-label="Edit">✎</button><button type="button" data-rm="${i}" aria-label="Remove">✕</button></span></div>`).join(""):"<i>No product selected yet. Please tap &quot;+ Add to Enquiry&quot; on a product first, then send your quote.</i>";["sq","wa","em2","cpy"].forEach(id=>$(id).style.display=enq.length?"":"none");updWA()}
+function drawList(){if(window.RFQ)return RFQ.drawList();$("el").innerHTML=enq.length?enq.map((p,i)=>`<div><span>${esc(p)}${sp(p).length?`<small>${esc(sp(p).join(" · "))}</small>`:""}</span><span><button type="button" class="ed" data-ed="${i}" aria-label="Edit">✎</button><button type="button" data-rm="${i}" aria-label="Remove">✕</button></span></div>`).join(""):"<i>No product selected yet. Please tap &quot;+ Add to Enquiry&quot; on a product first, then send your quote.</i>";["sq","wa","em2","cpy"].forEach(id=>$(id).style.display=enq.length?"":"none");updWA()}
 function openEnq(){$("err").textContent="";drawList();$("m").classList.add("on")}
 function closeM(){$("m").classList.remove("on")}
-function refresh(){render();if(cur>=0)showDetail(cur)}
+function refresh(){render();if(cur>=0)showDetail(cur);if(window.RFQ)RFQ.save()}
 function tog(n){const i=enq.indexOf(n);i<0?enq.push(n):enq.splice(i,1);refresh()}
 function copyText(t,btn,ta){const ok=()=>{if(btn){const o=btn.textContent;btn.textContent="Copied";setTimeout(()=>btn.textContent=o,1500)}};
  const fb=()=>{if(ta){ta.focus();ta.select()}};
@@ -270,8 +271,8 @@ $("heroQ").onclick=()=>{const t=enq.length?msg():"Hello Jindal Steel & Pipe Fitt
 const asc=s=>String(s==null?"":s).replace(/[–—−]/g,"-").replace(/°/g," deg").replace(/×/g,"x").replace(/≤/g,"<=").replace(/µ/g,"u").replace(/[^\x20-\x7e]/g,"");
 const pe=s=>asc(s).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
 function wrapT(t,size,max,bold){const n=Math.floor(max/(size*(bold?0.57:0.52))),out=[];t=asc(t).trim();while(t.length>n){let k=t.lastIndexOf(" ",n);if(k<n*0.4)k=n;out.push(t.slice(0,k).trim());t=t.slice(k).trim()}out.push(t);return out}
-function buildPDF(blocks){const W=595,H=842,M=40,MAXW=W-2*M,pages=[];let c="",y=H-84;
- const hdr=()=>"0.12 0.31 0.61 rg 0 "+(H-58)+" "+W+" 58 re f\nBT /F2 22 Tf 1 1 1 rg "+M+" "+(H-38)+" Td (JINDAL STEEL & PIPE FITTING) Tj ET\nBT /F1 9 Tf 1 1 1 rg "+M+" "+(H-52)+" Td (IMPORTER - STOCK HOLDER - SUPPLIER) Tj ET\nBT /F2 11 Tf 1 1 1 rg "+(W-M-120)+" "+(H-38)+" Td (QUOTATION REQUEST) Tj ET\n";
+function buildPDF(blocks,ttl){const W=595,H=842,M=40,MAXW=W-2*M,pages=[];let c="",y=H-84;
+ const hdr=()=>"0.12 0.31 0.61 rg 0 "+(H-58)+" "+W+" 58 re f\nBT /F2 22 Tf 1 1 1 rg "+M+" "+(H-38)+" Td (JINDAL STEEL & PIPE FITTING) Tj ET\nBT /F1 9 Tf 1 1 1 rg "+M+" "+(H-52)+" Td (IMPORTER - STOCK HOLDER - SUPPLIER) Tj ET\nBT /F2 11 Tf 1 1 1 rg "+(W-M-120)+" "+(H-38)+" Td ("+(ttl||"QUOTATION REQUEST")+") Tj ET\n";
  const np=()=>{pages.push(c);c=hdr();y=H-84};c=hdr();
  blocks.forEach(b=>{if(b.rule){y-=4;c+="0.8 0.8 0.8 RG 0.6 w "+M+" "+y+" m "+(W-M)+" "+y+" l S\n";y-=10;return}
   const s=b.s||10,lh=s*1.4,x=M+(b.x||0),ls=wrapT(b.t,s,MAXW-(b.x||0),b.b);
@@ -321,11 +322,11 @@ hsR.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;if(a
 
 /* per-product customization popup */
 const SP={};
-function sp(n){const s=SP[n]||{},p=[];if(s.grade)p.push("Grade: "+s.grade);if(s.size)p.push("Size: "+s.size);if(s.sch)p.push("Sch / Thk / Class: "+s.sch);if(s.qty)p.push("Qty: "+s.qty+" "+s.unit);if(s.note)p.push("Note: "+s.note);return p}
+function sp(n){const s=SP[n]||{},p=[];if(s.grade)p.push("Grade: "+s.grade);if(s.size)p.push("Size: "+s.size);if(s.sch)p.push("Sch / Thk / Class: "+s.sch);if(s.qty)p.push("Qty: "+s.qty+" "+s.unit);if(s.note)p.push("Note: "+s.note);if(s.buyer)p.push("Buyer type: "+s.buyer);if(s.mtc&&s.mtc!="none"&&window.BIZ){const m=BIZ.mtc.find(x=>x[0]==s.mtc);if(m)p.push("MTC: "+m[1])}return p}
 let pmCur=null,pmQ=false;
 function openPM(n,q){pmCur=n;pmQ=!!q;const s=SP[n]||{},d=det(n),on=enq.includes(n);$("pmT").textContent=n;
  $("pmg").value=s.grade||"";$("pmg").placeholder=d.mat;$("pms").value=s.size||"";$("pms").placeholder=d.size;$("pmc").value=s.sch||"";$("pmq").value=s.qty||"";$("pmu").value=s.unit||"Nos";$("pmn").value=s.note||"";
- $("pmr").hidden=!on;$("pmok").textContent=on?"Update":"Add to Enquiry";$("pm").classList.add("on");setTimeout(()=>$("pms").focus(),60)}
+ $("pmr").hidden=!on;$("pmok").textContent=on?"Update":"Add to RFQ";if(window.RFQ)RFQ.pmOpen(n);$("pm").classList.add("on");setTimeout(()=>$("pms").focus(),60)}
 function closePM(){$("pm").classList.remove("on")}
 function qDraft(n){const l=sp(n);return "Hello Jindal Steel & Pipe Fitting,\n\nI need a quote for the following product:\n"+n+(l.length?"\n"+l.join("\n"):"")+"\n\nPlease share the price and availability.\n\nName:\nMobile:\nCompany / City:\nQuantity / Size:"}
 function openQC(n){$("qcT").textContent=n;$("qcM").value=qDraft(n);$("qc").classList.add("on")}
@@ -335,7 +336,7 @@ $("qcE").onclick=()=>{location.href="mailto:jindalpipefitting@gmail.com?subject=
 $("qcX").onclick=closeQC;
 $("qc").addEventListener("click",e=>{if(e.target.id=="qc")closeQC()});
 addEventListener("keydown",e=>{if(e.key=="Escape")closeQC()});
-$("pmok").onclick=()=>{const n=pmCur;SP[n]={grade:$("pmg").value.trim(),size:$("pms").value.trim(),sch:$("pmc").value.trim(),qty:$("pmq").value.trim(),unit:$("pmu").value,note:$("pmn").value.trim()};if(!enq.includes(n))enq.push(n);closePM();refresh();if(pmQ)openEnq()};
+$("pmok").onclick=()=>{const n=pmCur;SP[n]={grade:$("pmg").value.trim(),size:$("pms").value.trim(),sch:$("pmc").value.trim(),qty:$("pmq").value.trim(),unit:$("pmu").value,note:$("pmn").value.trim(),buyer:$("pmb")?$("pmb").value:"",mtc:$("pmm")?$("pmm").value:"none"};if(!enq.includes(n))enq.push(n);closePM();refresh();if(window.RFQ)RFQ.picked(n);if(pmQ)openEnq()};
 $("pmr").onclick=()=>{const i=enq.indexOf(pmCur);if(i>=0)enq.splice(i,1);delete SP[pmCur];closePM();refresh()};
 $("pmx").onclick=()=>{closePM();if(pmQ&&enq.length)openEnq()};
 $("pm").addEventListener("click",e=>{if(e.target.id=="pm")closePM()});
@@ -350,7 +351,7 @@ document.addEventListener("click",e=>{
  const ed=e.target.closest("[data-ed]");if(ed){const nm=enq[+ed.dataset.ed];closeM();openPM(nm,true);return}
  const cp=e.target.closest("[data-copy]");if(cp){copyText(cp.dataset.copy,cp);return}
  const a=e.target.closest("[data-act]");
- if(a){const n=P[+a.dataset.i].n;if(a.dataset.act=="tog")openPM(n);else openQC(n);return}
+ if(a){const n=P[+a.dataset.i].n,k=a.dataset.act;if(k=="tog")openPM(n);else if(k=="q")openQC(n);else if(window.RFQ)RFQ.act(k,n);return}
  const ah=e.target.closest(".ah");if(ah){const i=+ah.dataset.cat;cat=cat==i?-1:i;sub=-1;$("q").value="";render();return}
  const al=e.target.closest(".al a");if(al){cat=+al.dataset.cat;sub=+al.dataset.sub;$("q").value="";render();if(innerWidth<900)$("out").scrollIntoView({behavior:"smooth"});return}
  const lp=e.target.closest(".lp");if(lp){e.preventDefault();goCat(+lp.dataset.cat);return}
