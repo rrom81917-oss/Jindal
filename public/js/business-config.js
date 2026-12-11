@@ -136,5 +136,71 @@ const BIZ = {
     ["Review and quote", "We check the material, dimensions and standard, then send price and lead time."],
     ["Fabricate and check", "Cutting, rolling, welding and finishing, with checks before dispatch."],
     ["Dispatch with documents", "Packing and paperwork as agreed. Select MTC in the RFQ if you need it."]
-  ]
+  ],
+
+  /* Metal brands we deal in. Plain text names only (no logos). EDIT THIS LIST: keep only the brands you
+     really stock or source, and remove any you do not. Brand names belong to their owners; listing a name
+     here must not imply you are an authorised dealer unless you hold that authorisation. */
+  brandsNote: "Brand names are trademarks of their respective owners and are shown only to indicate the makes we supply. Make, origin and mill-test documents are confirmed on your quotation and MTC.",
+  brands: [
+    { group: "National brands (India)", note: "Steel, stainless, pipe, tube and valve makers", items: [
+      "Jindal Stainless", "Jindal Saw", "SAIL", "Tata Steel", "JSW Steel", "APL Apollo", "Welspun Corp", "Ratnamani Metals & Tubes",
+      "Maharashtra Seamless", "Venus Pipes & Tubes", "Surya Roshni", "Prakash Steelage", "Suraj Limited", "Mukand", "Viraj Profiles",
+      "Hindalco", "Hindustan Copper", "L&T Valves", "Kirloskar Brothers", "Audco", "Leader Valves", "Zoloto"
+    ] },
+    { group: "International brands", note: "Stainless, alloy, tube, valve and fitting makers", items: [
+      "Outokumpu", "Aperam", "Acerinox", "POSCO", "Nippon Steel", "JFE Steel", "Sandvik", "Tubacex", "Tenaris", "Vallourec",
+      "Salzgitter", "Butting", "ArcelorMittal", "Walsin Lihwa", "Yieh United Steel (YUSCO)", "TISCO / Baowu", "Swagelok", "Parker", "Alfa Laval", "KITZ", "Velan", "KSB"
+    ] }
+  ],
+  brandKeys: ["brand", "brands", "make", "makes", "dealer", "authorised dealer", "authorized dealer", "mill", "mills"],
+
+  /* Export and domestic supply reach. Used for the "Pan-India Supply & Worldwide Export" section and
+     so that place names typed into search (e.g. "pipe supplier ahmedabad") are understood. */
+  reach: {
+    export: [
+      ["UAE", "Dubai, Abu Dhabi, Sharjah, Jebel Ali"],
+      ["Saudi Arabia", "Riyadh, Jeddah, Dammam, Jubail"],
+      ["Qatar", "Doha, Ras Laffan"],
+      ["Oman", "Muscat, Sohar, Salalah"],
+      ["USA", "Houston, New York, Los Angeles"],
+      ["Europe", "Germany, Italy, UK, Netherlands, Spain"],
+      ["Also", "Kuwait, Bahrain, Africa, South-East Asia and other countries on request"]
+    ],
+    india: [
+      ["West India", [
+        ["Gujarat", "Ankleshwar, Ahmedabad, Surat, Vadodara, Bharuch, Rajkot, Dahej, Vapi, Gandhinagar"],
+        ["Maharashtra", "Mumbai, Pune, Nagpur, Thane, Nashik"],
+        ["Rajasthan", "Jaipur, Jodhpur, Udaipur, Kota"],
+        ["Goa", "Panaji, Vasco da Gama"]
+      ]],
+      ["South India", [
+        ["Karnataka", "Bengaluru, Mysuru, Mangaluru, Hubballi"],
+        ["Tamil Nadu", "Chennai, Coimbatore, Madurai, Hosur"],
+        ["Telangana", "Hyderabad, Warangal"],
+        ["Andhra Pradesh", "Visakhapatnam, Vijayawada, Tirupati"],
+        ["Kerala", "Kochi, Thiruvananthapuram, Kozhikode"]
+      ]],
+      ["North India", [
+        ["Delhi NCR", "New Delhi, Gurugram, Noida, Faridabad, Ghaziabad"],
+        ["Uttar Pradesh", "Lucknow, Kanpur, Agra, Varanasi"],
+        ["Punjab", "Ludhiana, Amritsar, Jalandhar"],
+        ["Haryana", "Panipat, Sonipat, Ambala"],
+        ["Uttarakhand", "Dehradun, Haridwar, Rudrapur"],
+        ["Himachal Pradesh", "Baddi, Shimla, Solan"],
+        ["Jammu & Kashmir", "Jammu, Srinagar"],
+        ["Chandigarh", "Chandigarh, Mohali"]
+      ]],
+      ["East & Central India", [
+        ["West Bengal", "Kolkata, Howrah, Durgapur, Siliguri"],
+        ["Odisha", "Bhubaneswar, Rourkela, Paradeep"],
+        ["Jharkhand", "Jamshedpur, Ranchi, Bokaro"],
+        ["Bihar", "Patna, Gaya"],
+        ["Madhya Pradesh", "Indore, Bhopal, Pithampur"],
+        ["Chhattisgarh", "Raipur, Bhilai, Korba"],
+        ["North-East", "Guwahati and other cities in Assam, Tripura, Meghalaya, Manipur, Mizoram, Nagaland, Arunachal Pradesh, Sikkim"]
+      ]]
+    ],
+    hubs: "Ahmedabad, Ankleshwar, Surat, Vadodara, Mumbai, Bengaluru, Chennai, Hyderabad"
+  }
 };

@@ -25,18 +25,18 @@
   var PAGES = {
     technical: {
       hash: "#technical", path: "technical-catalogue/", name: "Technical Catalogue",
-      title: "Technical Catalogue: Pipe Schedules, Flanges, Grades & Standards",
+      title: "Technical Charts & Weight Chart: Pipe Schedules, Flanges, ASTM / ASME & IS Standards",
       desc: "Stainless steel grade chemistry, pipe schedules and wall thickness, IS 1239 and IS 3589 tubes, ASTM, BS and JIS standards, plus flange, butt-weld and fastener dimension and weight charts."
     },
     calculator: {
       hash: "#calculator", path: "metal-weight-calculator/", name: "Metal Weight Calculator",
-      title: "Metal Weight Calculator: Pipe, Sheet, Plate, Bar & Hollow Section",
+      title: "Metal Weight Calculator & Weight Chart: Pipe, Sheet, Plate, Bar & Hollow Section",
       desc: "Online calculator for the theoretical weight of pipes, sheets, plates, round, square, flat and hex bars and hollow sections in stainless steel, mild steel, alloy steel, aluminium and copper."
     },
     about: {
       hash: "#about", path: "about-us/", name: "About Us",
-      title: "About Jindal Steel & Pipe Fitting: Importer, Exporter & Stock Holder",
-      desc: "Importer, exporter, stock holder and supplier of ferrous and non-ferrous metal products from GIDC Ankleshwar, Gujarat. Custom sizes and grades against your drawing or requirement."
+      title: "About Jindal Steel & Pipe Fitting: Manufacturer, Supplier & Exporter",
+      desc: "Manufacturer, bulk & retail supplier, stock holder and global exporter of ferrous and non-ferrous metal products from GIDC Ankleshwar, Gujarat. Custom sizes and grades against your drawing."
     },
     quality: {
       hash: "#quality", path: "quality/", name: "Quality",
@@ -56,8 +56,8 @@
   };
 
   var HOME = {
-    title: "Stainless Steel Pipe Fittings, Flanges & Valves | " + BRAND,
-    desc: "Importer, exporter, stock holder and supplier of stainless steel pipes, fittings, flanges, valves, sheets, plates, bars, fasteners and IBR fittings from GIDC Ankleshwar, Gujarat."
+    title: "Pipes, Flanges & Valves Manufacturer & Exporter, Gujarat | Jindal Steel & Pipes",
+    desc: "Manufacturer, bulk & retail supplier and exporter of SS, MS & GI pipes, flanges, valves, bellows, dairy fittings. ASTM / ASME & IS, EN 10204 3.1 MTC. Gujarat."
   };
 
   /* ---------------------------------------------------------------- slugs */
@@ -167,7 +167,7 @@
         crumbs.push({ name: "Products", path: "products/" }, { name: f.cat.name, path: routePath({ type: "category", c: f.p.c, s: -1 }, ix) },
           { name: f.sub.name, path: routePath({ type: "category", c: f.p.c, s: f.p.s }, ix) }, { name: n, path: routePath(v, ix) });
         var bits = [n + "."].concat(f.facts.map(function (x) { return x + "."; }));
-        bits.push("Importer, exporter and stock holder, GIDC Ankleshwar, Gujarat. Get a quote.");
+        bits.push("Manufacturer, supplier & exporter, Ankleshwar, Gujarat. Ready stock, MTC 3.1. Get a quote.");
         if (f.use) bits.push("Used in " + lowerFirst(f.use) + ".");
         m = {
           title: pickTitle([n + " – Supplier & Exporter | " + BRAND, n + " | " + BRAND, n], 78),
@@ -183,8 +183,8 @@
         var names = (s ? s.products : c.products).slice(0, 4).map(function (i) { return ix.products[i].n.replace(/\s*\([^)]*\)\s*/g, " ").trim(); });
         var lead = s ? s.name + " (" + c.name + ")" : c.name;
         m = {
-          title: pickTitle(s ? [s.name + " – " + c.name + " | " + BRAND, s.name + " | " + BRAND, s.name] : [c.name + " – Supplier & Exporter | " + BRAND, c.name + " | " + BRAND, c.name], 78),
-          description: clip(lead + " from " + BRAND + ", GIDC Ankleshwar, Gujarat: " + names.join(", ") + " and more. Send an RFQ with grade, size and standard.", 158),
+          title: pickTitle(s ? [s.name + " – " + c.name + " | " + BRAND, s.name + " | " + BRAND, s.name] : [c.name + " – Manufacturer & Exporter, Gujarat | " + BRAND, c.name + " – Supplier & Exporter | " + BRAND, c.name + " | " + BRAND, c.name], 78),
+          description: clip(lead + " manufacturer, bulk & retail supplier and exporter, Ankleshwar, Gujarat: " + names.join(", ") + " and more. Ready stock, EN 10204 3.1 MTC. Get a quote.", 158),
           type: "website", image: home.image
         };
         break;
@@ -227,12 +227,12 @@
       "@type": "Organization", "@id": site + "#organization",
       name: b.company || BRAND, alternateName: "Jindal Steel & Pipes", url: site,
       logo: { "@type": "ImageObject", url: site + "images/logo.png" }, image: site + "images/logo.png",
-      description: "Importer, exporter, stock holder and supplier of stainless steel, carbon steel and alloy steel pipes, fittings, flanges, valves, sheets, plates, bars and fasteners from GIDC Ankleshwar, Gujarat. We serve B2B / bulk project buyers, B2C / retail and workshop buyers, and export customers" + (who.length ? ": " + who.join("; ") : "") + ". Custom sizes and grades are supplied against your drawing or requirement.",
+      description: "Manufacturer, bulk and retail supplier, importer, stock holder and global exporter of stainless steel, mild steel, carbon steel, alloy steel and GI pipes, fittings, flanges, valves, expansion bellows, dairy fittings, sheets, plates, bars and fasteners from GIDC Ankleshwar, Gujarat, to ASTM / ASME and IS standards with EN 10204 3.1 MTC. We serve B2B / bulk project buyers, B2C / retail and workshop buyers, and export customers" + (who.length ? ": " + who.join("; ") : "") + ". Custom sizes and grades are supplied against your drawing or requirement.",
       address: { "@type": "PostalAddress", streetAddress: "Plot No. 307, 308 to 311, Nr. Ramdev Chokdi, GIDC", addressLocality: "Ankleshwar", addressRegion: "Gujarat", postalCode: "393002", addressCountry: "IN" },
       telephone: phone, email: b.email || "jindalpipefitting@gmail.com",
       contactPoint: [{ "@type": "ContactPoint", contactType: "sales", telephone: phone, email: b.email || "jindalpipefitting@gmail.com", areaServed: ["IN", "Worldwide"] }],
-      areaServed: ["India", "Worldwide"],
-      knowsAbout: ix.cats.map(function (c) { return c.name; })
+      areaServed: ["India", "United Arab Emirates", "Saudi Arabia", "Qatar", "Oman", "United States", "Europe", "Worldwide"],
+      knowsAbout: ix.cats.map(function (c) { return c.name; }).concat(["ASTM / ASME standards", "IS standards", "EN 10204 3.1 MTC", "Export of pipes, flanges and valves"])
     };
     org.hasOfferCatalog = {
       "@type": "OfferCatalog", name: "Product range",

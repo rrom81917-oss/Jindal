@@ -9,14 +9,20 @@ function hl(root,q){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,nu
   while(i>=0){f.appendChild(document.createTextNode(x.slice(p,i)));var m=document.createElement("mark");m.className="ts";m.textContent=x.slice(i,i+q.length);f.appendChild(m);p=i+q.length;i=l.indexOf(q,p)}
   f.appendChild(document.createTextNode(x.slice(p)));t.parentNode.replaceChild(f,t)})}
 function run(){try{go()}catch(e){try{clr()}catch(x){}no.classList.remove("on")}finally{Q.classList.remove("ts-busy")}}
-function go(){clr();var q=Q.value.trim().toLowerCase(),any=false;
- if(!q){no.classList.remove("on");return}
+function pass(q){var any=false;
  blocks().forEach(function(b){var h=b.querySelector("h2,h3"),ht=h?h.textContent.toLowerCase():"";
   if(b.textContent.toLowerCase().indexOf(q)<0){b.classList.add("ts-hide");return}
   any=true;
   var rows=b.querySelectorAll("tbody tr,table tr");
   if(rows.length&&ht.indexOf(q)<0){[].forEach.call(rows,function(r){if(r.parentNode.tagName==="THEAD"||r.querySelector("th"))return;if(r.textContent.toLowerCase().indexOf(q)<0)r.classList.add("ts-hide")})}
   hl(b,q)});
+ return any}
+/* The typed text is tried first. Only if it is not found anywhere, buyer words are tried
+   (weight chart, MTC, SS pipe, exporter ...) via window.JSearch.techTerms in product-data.js. */
+function go(){clr();var q=Q.value.trim().toLowerCase(),any=false;
+ if(!q){no.classList.remove("on");return}
+ any=pass(q);
+ if(!any&&window.JSearch){var t=JSearch.techTerms(q);for(var i=1;i<t.length&&!any;i++){clr();any=pass(t[i])}}
  no.classList.toggle("on",!any);
  var f=T.querySelector("mark.ts");if(f&&f.scrollIntoView)f.scrollIntoView({block:"center",behavior:"smooth"})}
 var tm,raf=window.requestAnimationFrame||function(f){setTimeout(f,16)};Q.addEventListener("input",function(){clearTimeout(tm);Q.classList.add("ts-busy");tm=setTimeout(function(){raf(run)},180)});

@@ -608,3 +608,143 @@ function extra(n){const tk=((OV[n]&&OV[n].tb)||TBX[n]||"").split(",").filter(Boo
 /* drawTnew() is global so seo-specs.js can redraw this block once the chart summaries exist */
  window.drawTnew=function(){const nw=[["vspec","wformula"],["img","t_chem"],["img","t_sched1"],["img","t_sched2"],["img","t_astm_std"],["img","t_is1239"],["img","t_weight_chart"],["img","t_tolerance"],["img","t_buttweld"],["img","t_forged"],["img","t_fl_150_300"],["img","t_fl_600_900"],["img","t_fl_bs10"],["img","t_dim_tol"],["img","t_ms_weight"],["img","t_fasteners"],["vspec","msabc"],["vspec","coating"],["colors"]];
  set("tnew",nw.map(a=>TB[a[0]](a[1])).join(""))};window.drawTnew()})();
+
+/* ===== Buyer search synonyms (window.JSearch) =====
+   Lets buyers type the words they really use ("SS pipe", "MS flange", "GI fitting", "TC clamp",
+   "bellows", "MTC", "weight chart", "exporter") and still land on the right catalogue items.
+   Rules that keep existing results intact:
+     1. the old test (whole query is a substring of the item text) is always tried first, and app.js
+        uses synonyms only when that old test finds no product at all;
+     2. in synonym mode, the query is split into words / known phrases, and every one must be found
+        in the item text, either as typed or through one of its synonyms below;
+     3. business words (exporter, manufacturer, MTC, weight chart, a brand, a city ...) never filter
+        products on their own; they are skipped, and header search shows quick links for them instead.
+   Edit the lists below to add synonyms. keys = what buyers type, alts = words found in item names. */
+(function(){
+ /* [keys, alts]  alts are matched as substrings (words of 3 letters or fewer must be whole words) */
+ const SYN=[
+  [["ss","s.s.","stainless","stainless steel","inox","sus"],["ss","s.s.","stainless"]],
+  [["ms","m.s.","mild steel","black steel","black pipe"],["ms","m.s.","mild steel","carbon steel"]],
+  [["cs","c.s.","carbon steel","carbon"],["cs","c.s.","carbon steel","mild steel"]],
+  [["gi","g.i.","galvanised","galvanized","galvanizing","zinc coated"],["gi","g.i.","galvaniz","galvanis","malleable"]],
+  [["tc","t.c.","tri clamp","tri-clamp","triclamp","tri clover","tri-clover","triclover","clamp","sanitary","sanitory","hygienic"],["tc","tri-clamp","tri clamp","clamp","sanitary"]],
+  [["dairy","milk","food grade","food-grade"],["dairy","sms","sanitary","tc","food"]],
+  [["sms","din 11851","din union","smss"],["sms","dairy","din"]],
+  [["bellow","bellows","expansion joint","expansion joints","expansion bellow","compensator","metal bellows"],["bellow","expansion","dismantling"]],
+  [["dismantling","dismantling joint","dj joint"],["dismantling"]],
+  [["pipe","pipes","tube","tubes","tubing","piping"],["pipe","tube"]],
+  [["seamless","smls","sml"],["seamless"]],
+  [["erw","efw","welded pipe","welded"],["erw","efw","welded"]],
+  [["fitting","fittings","fitments"],["fitting"]],
+  [["elbow","elbows","ell","bend","bends","90 deg","45 deg"],["elbow","bend"]],
+  [["tee","tees","equal tee","t joint"],["tee"]],
+  [["reducer","reducers","reduction","concentric","eccentric"],["reducer","reducing"]],
+  [["flange","flanges","flg"],["flange"]],
+  [["wn","wnrf","weldneck","weld neck","weld-neck"],["weld neck","weldneck","weld-neck"]],
+  [["so","sorf","slipon","slip on","slip-on"],["slip-on","slip on","slipon"]],
+  [["bl","blrf","blind","blind flange"],["blind"]],
+  [["lj","lap joint","lapjoint"],["lap joint","lap-joint"]],
+  [["valve","valves"],["valve"]],
+  [["nrv","check valve","non return","non-return","nonreturn"],["non return","non-return","check","nrv"]],
+  [["bfv","butterfly"],["butterfly"]],
+  [["ball valve","bv"],["ball valve","ball"]],
+  [["gate valve","gv"],["gate"]],
+  [["globe valve"],["globe"]],
+  [["strainer","y strainer","y-strainer","filter"],["strainer","filter"]],
+  [["sheet","sheets","plate","plates","coil","coils"],["sheet","plate","coil"]],
+  [["chequered","checkered","chequer","checker plate","tread plate"],["chequ","checker"]],
+  [["bar","bars","rod","rods","round bar","hex bar"],["bar","rod"]],
+  [["fastener","fasteners","nut","nuts","bolt","bolts","nut bolt","nut-bolt","stud","studs","washer","washers"],["nut","bolt","washer","stud","fastener"]],
+  [["angle","angles","channel","channels","beam","beams","joist","isa","ismc","ismb","i beam","h beam"],["angle","channel","beam"]],
+  [["ferrule","ferrules","instrumentation","instrument","compression fitting"],["ferrule","instrument"]],
+  [["ppr","pprc","ppr-c"],["pprc","ppr"]],
+  [["pvc","upvc","cpvc","hdpe","plastic","pp pipe"],["pvc","cpvc","upvc","hdpe","plastic","pp"]],
+  [["railing","railings","handrail","handrails"],["railing"]],
+  [["grating","gratings","cable tray","cable trays","ladder","ladders"],["grating","cable tray","ladder"]],
+  [["ibr","boiler"],["ibr","boiler"]],
+  [["duplex","2205","super duplex","2507","uns s31803"],["duplex","2205","2507"]],
+  [["monel","inconel","hastelloy","incoloy","nickel alloy","alloy 20"],["monel","inconel","hastelloy","incoloy","alloy"]],
+  [["copper","brass","cupro"],["copper","brass","cupro"]],
+  [["fabrication","fabricator","fabricators","fabricated","custom fabrication","job work","jobwork"],["fabricat","custom"]]
+ ];
+ /* business words: never filter products. util = quick link shown in header search */
+ const GEN=[
+  [["mtc","mill test certificate","mill test certificates","mill certificate","test certificate","en 10204","en10204","3.1","3.2","3.1 mtc","inspection certificate","tpi"],"mtc"],
+  [["weight chart","weight charts","weight calculator","weight calc","weight formula","weight per meter","weight per metre","kg per meter","kg/m","technical chart","technical charts","tech chart","schedule chart","pipe schedule","dimension chart","chart","charts","calculator","catalogue","catalog","specs","specification","datasheet"],"tech"],
+  [["exporter","exporters","export","exports","manufacturer","manufacturers","manufacturing","supplier","suppliers","dealer","dealers","stockist","stockists","stockiest","stockholder","stock holder","stock","distributor","distributors","wholesale","wholesaler","retail","bulk","trader","traders","importer","importers","ready stock","ready","price","prices","rate","rates","quote","quotation","buy","near me","online","best","top","cheap","india","indian","worldwide","global"],"quote"],
+  [["astm","asme","is","din","en","bs","jis","standard","standards","ansi","api","iso"],"std"]
+ ];
+ const STOP={"in":1,"for":1,"of":1,"and":1,"the":1,"to":1,"from":1,"at":1,"with":1,"a":1,"an":1,"&":1,"near":1,"me":1,"by":1,"on":1};
+ const esc=s=>s.replace(/[.*+?^${}()|[\]\\\/-]/g,"\\$&");
+ const rxc={};
+ function has(h,t){
+  if(t.length>3)return h.indexOf(t)>=0;
+  const r=rxc[t]||(rxc[t]=new RegExp("(^|[^a-z0-9])"+esc(t)+"($|[^a-z0-9])"));
+  return r.test(h)}
+ const norm=s=>String(s==null?"":s).toLowerCase().replace(/[“”"'`]/g,"").replace(/\s+/g," ").trim();
+ /* flat phrase table, longest first so "weight chart" wins over "chart" */
+ const T=[];
+ SYN.forEach((s,gi)=>s[0].forEach(k=>T.push({k:k,len:k.length,syn:gi})));
+ GEN.forEach((g,gi)=>g[0].forEach(k=>T.push({k:k,len:k.length,gen:g[1]})));
+ T.sort((a,b)=>b.len-a.len);
+ /* place and brand words come from business-config.js (BIZ), read when first needed */
+ let placeSet=null,brandSet=null;
+ function loadSets(){
+  if(placeSet)return;placeSet={};brandSet={};
+  const add=(set,s)=>{const w=norm(s).replace(/[^a-z0-9 &]/g," ").replace(/\s+/g," ").trim();if(w.length>1)set[w]=1};
+  try{
+   const B=typeof BIZ!=="undefined"?BIZ:null,R=B&&B.reach;
+   if(R){R.export.forEach(e=>{add(placeSet,e[0]);e[1].split(/,| and /).forEach(c=>add(placeSet,c))});
+    R.india.forEach(r=>r[1].forEach(s=>{add(placeSet,s[0]);s[1].split(/,| and /).forEach(c=>add(placeSet,c))}))}
+   if(B&&B.brands)B.brands.forEach(g=>g.items.forEach(n=>{add(brandSet,n);n.split(/[ \/&()]+/).forEach(w=>{if(w.length>3&&!/^(steel|limited|stainless|pipes|tubes|metals|valves|corp|brothers)$/i.test(w))add(brandSet,w)})}));
+   if(B&&B.brandKeys)B.brandKeys.forEach(k=>add(brandSet,k));
+  }catch(e){}}
+ const memo={};
+ function parse(q){
+  q=norm(q);if(memo.q===q)return memo.r;
+  loadSets();
+  let s=" "+q.replace(/\b(ss|sus|inox|aisi)[\s-]?(\d{3}[a-z]?)\b/g,"ss $2").replace(/[,;:()]+/g," ").replace(/\s+/g," ")+" ";
+  const groups=[],utils={};let nonGen=0;
+  /* known phrases and words, longest first */
+  T.forEach(t=>{
+   const r=new RegExp("(^|[ ])"+esc(t.k)+"(?=$|[ ])");
+   if(!r.test(s))return;
+   s=s.replace(r,"$1 ");
+   if(t.gen){utils[t.gen]=1}else{const a=SYN[t.syn];groups.push({alts:a[1].concat(a[0].filter(x=>x.length>2)),key:t.k});nonGen++}
+  });
+  /* place and brand words (phrases first) */
+  [placeSet,brandSet].forEach((set,si)=>Object.keys(set).sort((a,b)=>b.length-a.length).forEach(w=>{
+   const r=new RegExp("(^|[ ])"+esc(w)+"(?=$|[ ])");
+   if(r.test(s)){s=s.replace(r,"$1 ");utils[si?"brand":"reach"]=1}}));
+  /* remaining plain words */
+  s.split(" ").forEach(w=>{
+   if(!w||STOP[w])return;
+   const alts=[w];if(w.length>4&&/s$/.test(w))alts.push(w.slice(0,-1));
+   groups.push({alts:alts,key:w});nonGen++});
+  const r={groups:groups,utils:utils,q:q};memo.q=q;memo.r=r;return r}
+ /* hay must already be lower case */
+ function match(hay,q){
+  q=norm(q);if(!q)return true;
+  if(hay.indexOf(q)>=0)return true;
+  const p=parse(q);
+  if(!p.groups.length)return false;
+  return p.groups.every(g=>g.alts.some(a=>has(hay,a)))}
+ /* quick links for business words: [label, href, action] */
+ function hints(q){
+  const u=parse(q).utils,o=[];
+  if(u.tech)o.push(["Technical Charts & Weight Calculator »","#technical"]);
+  if(u.mtc)o.push(["Request a sample MTC (EN 10204 3.1) »","","mtc"]);
+  if(u.brand)o.push(["Metal Brands We Deal In »","#brands"]);
+  if(u.reach)o.push(["Pan-India Supply & Worldwide Export »","#reach"]);
+  if(u.quote||u.std)o.push(["Get Instant Factory Quote »","","quote"]);
+  return o}
+ /* words to try in the Technical Catalogue search when the typed text itself is not found there */
+ function techTerms(q){
+  q=norm(q);const p=parse(q),o=[q];
+  if(p.utils.tech){["weight","schedule","wall thickness","tolerance"].forEach(x=>o.push(x))}
+  if(p.utils.std)o.push("astm");
+  if(p.utils.mtc){o.push("chemical composition");o.push("tolerance")}
+  p.groups.slice(0,2).forEach(g=>g.alts.forEach(a=>{if(a.length>2&&o.indexOf(a)<0)o.push(a)}));
+  return o}
+ window.JSearch={match:match,hints:hints,techTerms:techTerms,parse:parse};
+})();

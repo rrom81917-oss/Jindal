@@ -206,7 +206,7 @@ const SD={"Industrial Valves (Catalogue Range)": "Industrial valves for precise 
 let outTok=0,outSig="";
 function drawOut(parts,q,sig){const out=$("out"),tok=++outTok,same=sig===outSig;outSig=sig;out.classList.remove("is-loading-more");
  const old=out.querySelector(".sk-list");if(old)old.remove();
- if(!parts.length){out.innerHTML=q?"<p>No product found. Contact us for your custom requirement.</p>":"";return}
+ if(!parts.length){out.innerHTML=q?"<p>No product found. Contact us for your custom requirement.</p>"+qHints(q):"";return}
  const FIRST=16,STEP=32;
  if(same||parts.length<=FIRST+8){out.innerHTML=parts.join("");return}
  out.innerHTML=parts.slice(0,FIRST).join("")+'<div class="sk-list" aria-hidden="true">'+'<div class="sk-card"><i></i><div><b></b><b></b><b></b></div></div>'.repeat(2)+"</div>";
@@ -215,14 +215,27 @@ function drawOut(parts,q,sig){const out=$("out"),tok=++outTok,same=sig===outSig;
  const step=()=>{if(tok!==outTok)return;try{const sk=out.querySelector(".sk-list"),html=parts.slice(i,i+STEP).join("");i+=STEP;if(sk)sk.insertAdjacentHTML("beforebegin",html);else out.insertAdjacentHTML("beforeend",html);
   if(i<parts.length)raf(step);else{if(sk)sk.remove();out.classList.remove("is-loading-more")}}catch(e){out.classList.remove("is-loading-more")}};
  raf(step)}
+/* Search match. The plain "text contains query" test is always used first; buyer synonyms (SS pipe, MS flange,
+   GI fitting, TC clamp, bellows ...) only apply when that plain test finds no product at all, so existing
+   results never change. See window.JSearch in product-data.js. */
+const hayOf=p=>(p.n+" "+D[p.c][2][p.s][0]+" "+D[p.c][0]).toLowerCase();
+let qmK="",qmV=false;
+function qMatcher(q){
+ if(!q)return()=>true;
+ const k=q+"|"+P.length;
+ if(qmK!==k){qmK=k;qmV=!!window.JSearch&&!P.some(p=>hayOf(p).includes(q))}
+ return h=>h.includes(q)||(qmV&&JSearch.match(h,q))}
+function qHints(q){
+ const h=window.JSearch&&q?JSearch.hints(q):[];
+ return h.length?'<p class="qh">'+h.map(x=>x[2]?`<button type="button" class="qhb" data-qh="${x[2]}">${esc(x[0])}</button>`:`<a href="${x[1]}">${esc(x[0])}</a>`).join(" ")+"</p>":""}
 function render(){
- const q=$("q").value.toLowerCase().trim();
+ const q=$("q").value.toLowerCase().trim(),qm=qMatcher(q);
  $("acc").innerHTML=D.map((c,i)=>{const o=cat==i&&!q;
   return `<div class="acc"><div class="ah ${o?'op':''}" data-cat="${i}" tabindex="0" role="button" aria-expanded="${o}"><span>${esc(c[0])}</span><b>${o?'−':'+'}</b></div>`+(o?`<div class="al"><a class="${sub<0?'on':''}" data-cat="${i}" data-sub="-1">» All ${esc(c[0])}</a>`+c[2].map((s,j)=>`<a class="${sub==j?'on':''}" data-cat="${i}" data-sub="${j}">» ${esc(s[0])}</a>`).join("")+`</div>`:"")+`</div>`}).join("");
  const parts=[];let n=0;
  D.forEach((c,i)=>{if(!q&&cat!=i)return;
   c[2].forEach((s,j)=>{if(!q&&cat==i&&sub>=0&&sub!=j)return;
-   const items=s[1].split("|").filter(Boolean).filter(p=>!q||(p+" "+s[0]+" "+c[0]).toLowerCase().includes(q));
+   const items=s[1].split("|").filter(Boolean).filter(p=>!q||qm((p+" "+s[0]+" "+c[0]).toLowerCase()));
    if(!items.length)return;
    parts.push(`<h2 class="gh">${esc(s[0])} <small>· ${esc(c[0])} · ${esc(c[1])}</small></h2>${SD[s[0]]?`<p class="sd">${esc(SD[s[0]])}</p>`:""}`);
    items.forEach(p=>{n++;const d=det(p),on=enq.includes(p),k=PI[p];
@@ -253,7 +266,7 @@ function showDetail(i){
  $("dv").innerHTML=h}
 
 /* router */
-const HOME_IDS=["home","welcome","buyers","flip","gallery","certifications","engineering","infra","expect","motosec"];
+const HOME_IDS=["home","welcome","buyers","flip","gallery","certifications","brands","reach","engineering","infra","expect","motosec"];
 function setView(v){
  HOME_IDS.forEach(id=>{const e=$(id);if(e)e.hidden=(v==="detail")});
  const pr=$("products");if(pr)pr.hidden=(v==="detail"||v==="home")}
@@ -342,8 +355,8 @@ $("sq").onclick=sendQuote;$("em2").onclick=sendMail;
 const hsW=$("hsw"),hsI=$("hsIn"),hsR=$("hsRes");
 function hsClose(){hsW.hidden=true;hsR.innerHTML=""}
 function hsRun(){const q=hsI.value.toLowerCase().trim();if(!q){hsR.innerHTML="";return}
- const m=P.map((p,k)=>[p,k]).filter(([p])=>(p.n+" "+D[p.c][2][p.s][0]+" "+D[p.c][0]).toLowerCase().includes(q)).slice(0,8);
- hsR.innerHTML=m.length?m.map(([p,k])=>`<a ${pa(k)}>${esc(p.n)}<small>${esc(D[p.c][0])} · ${esc(D[p.c][2][p.s][0])}</small></a>`).join("")+`<a href="#products" data-all="1">See all results for "${esc(hsI.value.trim())}" »</a>`:`<div class="nr">No product found. Send us your custom requirement.</div>`}
+ const qm=qMatcher(q),m=P.map((p,k)=>[p,k]).filter(([p])=>qm(hayOf(p))).slice(0,8),qh=qHints(q);
+ hsR.innerHTML=m.length?m.map(([p,k])=>`<a ${pa(k)}>${esc(p.n)}<small>${esc(D[p.c][0])} · ${esc(D[p.c][2][p.s][0])}</small></a>`).join("")+`<a href="#products" data-all="1">See all results for "${esc(hsI.value.trim())}" »</a>`+qh:`<div class="nr">No product found. Send us your custom requirement.</div>`+qh}
 function hsAll(){const v=hsI.value.trim();hsClose();$("q").value=v;cat=-1;sub=-1;render();if(location.hash!="#products")location.hash="products";else $("products").scrollIntoView({behavior:"smooth"})}
 $("srchBtn").onclick=()=>{hsW.hidden=!hsW.hidden;if(!hsW.hidden){hsI.focus();hsRun()}else hsClose()};
 let hsT;hsI.addEventListener("input",()=>{clearTimeout(hsT);hsT=setTimeout(()=>{try{hsRun()}catch(e){hsR.innerHTML=""}},90)});
@@ -371,7 +384,8 @@ $("pmr").onclick=()=>{const i=enq.indexOf(pmCur);if(i>=0)enq.splice(i,1);delete 
 $("pmx").onclick=()=>{closePM();if(pmQ&&enq.length)openEnq()};
 $("pm").addEventListener("click",e=>{if(e.target.id=="pm")closePM()});
 addEventListener("keydown",e=>{if(e.key=="Escape")closePM()});
-$("hQw").onclick=()=>$("heroQ").click();$("hQm").onclick=()=>$("heroM").click();
+$("hQw").onclick=()=>$("heroQ").click();$("heroQuote").onclick=()=>$("heroQ").click();
+document.addEventListener("click",e=>{const b=e.target.closest("[data-qh]");if(!b)return;if(b.dataset.qh=="mtc"){const x=document.querySelector("[data-rq-mtc]");if(x)x.click()}else $("heroQ").click();hsClose()});$("hQm").onclick=()=>$("heroM").click();
 
 function goCat(c){cat=c;sub=-1;$("q").value="";render();
  if(window.SEO&&SEO.pick(c,-1,true))return;
