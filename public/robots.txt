@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.jindalpipefittings.com/sitemap.xml
+Sitemap: https://www.jindalpipefitting.com/sitemap.xml
