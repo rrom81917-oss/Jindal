@@ -106,7 +106,7 @@
     return '<div class="dsec" id="rqCharts"><h2>Technical charts</h2><p class="note">Tap a chart to zoom. Full set is in the <a href="#technical">Technical Catalogue</a>.</p><div class="rq-charts">' +
       ks.map(function (k) {
         var t = TI[k];
-        return '<figure><img class="tbi" src="' + esc(t[1]) + '" alt="' + esc(t[0]) + '" data-t="' + esc(t[0]) + '" loading="lazy"><figcaption>' + esc(t[0]) + "</figcaption></figure>";
+        return '<figure><img class="tbi" src="' + esc(t[1]) + '" alt="' + esc(t[0]) + '" data-t="' + esc(t[0]) + '" loading="lazy"><figcaption>' + esc(t[0]) + "</figcaption>" + (window.TSUM ? TSUM.html(k, { table: false }) : "") + "</figure>";
       }).join("") + "</div></div>";
   }
 
@@ -118,7 +118,7 @@
       "Size range: " + d.size, "Availability: " + o.label];
     if (sel.length) { L.push("", "My requirement:"); sel.forEach(function (x) { L.push("- " + x); }); }
     else { L.push("", "My requirement (grade, size, quantity):"); if (st.chosen) L.push("Buyer type: " + st.buyer); }
-    L.push("", "Link: " + location.origin + location.pathname + "#item-" + k, "", "Please share price, MOQ, lead time and MTC availability.");
+    L.push("", "Link: " + (window.SEO ? SEO.urlFor(k) : location.origin + location.pathname + "#item-" + k), "", "Please share price, MOQ, lead time and MTC availability.");
     return L.join("\n");
   }
   function openWA(n) { openWaText(waText(n)); }

@@ -78,7 +78,8 @@ export async function bundleDist(dist) {
   console.log(`[classic-bundle] JS ${k(before.js)} -> ${k(after.js)} | CSS ${k(before.css)} -> ${k(after.css)} | ${merged.size} files merged into dist/assets`);
 }
 
-export default function classicBundle() {
+/* options.after(distDir): runs once bundling has finished (used by the SEO prerender, which must see the final dist/index.html) */
+export default function classicBundle(options = {}) {
   let out;
   return {
     name: "classic-bundle", apply: "build", enforce: "post",
@@ -86,6 +87,7 @@ export default function classicBundle() {
     async closeBundle() {
       try { await bundleDist(out); }
       catch (e) { console.warn("[classic-bundle] skipped, plain build kept:", e.message); }
+      if (options.after) await options.after(out);
     }
   };
 }

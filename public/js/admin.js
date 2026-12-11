@@ -31,7 +31,7 @@ function apply(o){var f,a,b;
  else if(o.t=="del"){f=find(o.n);if(f){a=items(f.c,f.s);a.splice(f.i,1);setItems(f.c,f.s,a)}}
  else if(o.t=="ren"){f=find(o.o);if(f){a=items(f.c,f.s);a[f.i]=o.n;setItems(f.c,f.s,a)}}
  else if(o.t=="mv"){f=find(o.n);if(f&&D[o.c]&&D[o.c][2][o.s]){a=items(f.c,f.s);a.splice(f.i,1);setItems(f.c,f.s,a);b=items(o.c,o.s);b.push(o.n);setItems(o.c,o.s,b)}}}
-function rebuildP(){P.length=0;Object.keys(PI).forEach(function(k){delete PI[k]});
+function rebuildP(){if(window.SEO)SEO.invalidate();P.length=0;Object.keys(PI).forEach(function(k){delete PI[k]});
  D.forEach(function(c,ci){c[2].forEach(function(s,si){items(ci,si).forEach(function(n){PI[n]=P.length;P.push({n:n,c:ci,s:si})})})})}
 AD.ops.forEach(apply);if(AD.ops.length)rebuildP();
 /* ---- hooks ---- */
@@ -40,11 +40,11 @@ var det0=det;det=function(p){var b=det0(p),o=AD.ov[p];if(!o)return b;return{mat:
 var TH0=TH;TH=function(k,n){var o=n&&AD.ov[n];if(o&&o.img)return '<img loading="lazy" decoding="async" class="ph" src="'+o.img+'" alt="'+esc(n)+'">';return TH0(k,n)};
 var render0=render;render=function(){render0();if(ON)decor()};
 var sd0=showDetail;showDetail=function(i){sd0(i);if(ON)decorDetail(i)};
-function decor(){document.querySelectorAll("#out .pa").forEach(function(a){var l=a.querySelector("h3 a");if(!l)return;var k=+l.getAttribute("href").replace("#item-",""),r=a.querySelector(".row");if(!r||r.querySelector(".adm-b"))return;
+function decor(){document.querySelectorAll("#out .pa").forEach(function(a){var l=a.querySelector("h3 a"),ti=a.querySelector("[data-i]");if(!l||!ti)return;var k=+ti.getAttribute("data-i"),r=a.querySelector(".row");if(!r||r.querySelector(".adm-b"))return;
  r.insertAdjacentHTML("beforeend",'<button type="button" class="btn sm out adm-b" data-adm="edit" data-i="'+k+'">Edit</button><button type="button" class="btn sm out adm-b" data-adm="del" data-i="'+k+'">Delete</button>')})}
 function decorDetail(i){var dv=document.getElementById("dv");if(!dv||dv.querySelector(".adm-b"))return;
  dv.insertAdjacentHTML("afterbegin",'<div class="adm-strip"><button type="button" class="btn sm out adm-b" data-adm="edit" data-i="'+i+'">Edit this product</button> <button type="button" class="btn sm out adm-b" data-adm="del" data-i="'+i+'">Delete</button></div>')}
-function refresh(goto){rebuildP();var dt=document.getElementById("detail");
+function refresh(goto){rebuildP();if(window.SEO)SEO.invalidate();var dt=document.getElementById("detail");
  if(goto!=null){location.hash="#item-"+goto;route()}else if(dt&&!dt.hidden){location.hash="#products";route()}else render()}
 /* ---- UI ---- */
 var css=document.createElement("style");css.textContent=

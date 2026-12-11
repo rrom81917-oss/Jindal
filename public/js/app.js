@@ -175,6 +175,10 @@ const P=[],PI={};
 D.forEach((c,ci)=>c[2].forEach((s,si)=>s[1].split("|").forEach(n=>{PI[n]=P.length;P.push({n,c:ci,s:si})})));
 let cat=-1,sub=-1,enq=[],cur=-1;
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+/* SEO: product links. pa() gives a real, crawlable /product/<slug>/ href (opens the prerendered page in a new tab)
+   plus data-h, the hash route the SPA uses when the link is clicked normally. */
+const ph=i=>window.SEO?SEO.hashFor(i):"#item-"+i;
+const pa=i=>window.SEO?`href="${SEO.pathFor(i)}" data-h="${SEO.hashFor(i)}"`:`href="#item-${i}"`;
 const IC={
 elbow:'<path d="M18 84V54A34 34 0 0 1 52 20H86" fill="none" stroke="url(#mg)" stroke-width="22"/><path d="M18 84V54A34 34 0 0 1 52 20H86" fill="none" stroke="#6e7b86" stroke-width="2"/>',
 pipes:'<g fill="#2a343d" stroke="url(#mg)" stroke-width="9"><circle cx="34" cy="62" r="22"/><circle cx="68" cy="62" r="22"/><circle cx="51" cy="34" r="22"/></g>',
@@ -222,9 +226,9 @@ function render(){
    if(!items.length)return;
    parts.push(`<h2 class="gh">${esc(s[0])} <small>· ${esc(c[0])} · ${esc(c[1])}</small></h2>${SD[s[0]]?`<p class="sd">${esc(SD[s[0]])}</p>`:""}`);
    items.forEach(p=>{n++;const d=det(p),on=enq.includes(p),k=PI[p];
-    parts.push(`<article class="pa ${on?'sel':''}"><h3><a href="#item-${k}">${n}) ${esc(p)}</a></h3><div class="pb"><a class="th" href="#item-${k}" aria-label="Details of ${esc(p)}">${TH(icn(p,i),p)}</a><div class="pt">
+    parts.push(`<article class="pa ${on?'sel':''}"><h3><a ${pa(k)}>${n}) ${esc(p)}</a></h3><div class="pb"><a class="th" ${pa(k)} aria-label="Details of ${esc(p)}">${TH(icn(p,i),p)}</a><div class="pt">
 <p><b>Material / Grade:</b> ${esc(d.mat)}</p><p><b>Standard:</b> ${esc(d.std)}</p><p><b>Size Range:</b> ${esc(d.size)}</p><p><b>Applications:</b> ${esc(d.use)}</p><p><b>Price:</b> ${esc(PR(p))}</p>${window.RFQ?RFQ.cardInfo(P[k]):""}
-<div class="row"><a class="btn sm out" href="#item-${k}">Catalogue + Details »</a><button class="btn sm ${on?'alt':''}" type="button" data-act="tog" data-i="${k}">${on?'✓ In RFQ':'+ Add to RFQ'}</button>${window.RFQ?RFQ.cardBtns(k):""}<button class="btn sm out" type="button" data-act="q" data-i="${k}">Get Quote</button></div></div></div></article>`)})})});
+<div class="row"><a class="btn sm out" ${pa(k)}>Catalogue + Details »</a><button class="btn sm ${on?'alt':''}" type="button" data-act="tog" data-i="${k}">${on?'✓ In RFQ':'+ Add to RFQ'}</button>${window.RFQ?RFQ.cardBtns(k):""}<button class="btn sm out" type="button" data-act="q" data-i="${k}">Get Quote</button></div></div></div></article>`)})})});
  drawOut(parts,q,cat+"|"+sub+"|"+q);
  $("cnt").textContent=enq.length}
 
@@ -245,7 +249,7 @@ function showDetail(i){
  if(!OV[p.n]&&isSSPipe(p.n))h+=`<div class="dsec"><h2>Pipe sizes and wall thickness</h2><div class="tw"><table class="t">${tbl(PH2,PS)}</table></div><p class="note">ASME B36.19M stainless schedules, wall in mm. Other schedules and custom walls on request.</p></div>`;
  h+=extra(p.n);
  if(window.RFQ)h+=RFQ.charts(p.n,h);
- if(rel.length)h+=`<div class="dsec"><h2>More in ${esc(s[0])}</h2><div class="rel">${rel.map(x=>`<a href="#item-${PI[x.n]}">${esc(x.n)}</a>`).join("")}</div></div>`;
+ if(rel.length)h+=`<div class="dsec"><h2>More in ${esc(s[0])}</h2><div class="rel">${rel.map(x=>`<a ${pa(PI[x.n])}>${esc(x.n)}</a>`).join("")}</div></div>`;
  $("dv").innerHTML=h}
 
 /* router */
@@ -253,14 +257,24 @@ const HOME_IDS=["home","welcome","buyers","flip","gallery","certifications","eng
 function setView(v){
  HOME_IDS.forEach(id=>{const e=$(id);if(e)e.hidden=(v==="detail")});
  const pr=$("products");if(pr)pr.hidden=(v==="detail"||v==="home")}
+function scrollToProducts(){const pr=$("products"),hd=document.querySelector(".hd");window.scrollTo(0,Math.max(0,pr.getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-10))}
+/* Hash routes: #/product/<slug>, #/category/<cat>[/<sub>], #products, #home, pop-up pages (#technical ...).
+   Old #item-<n> links still work and are rewritten to the slug form. Every view also updates the
+   title / description / canonical / JSON-LD through window.SEO (public/js/seo.js). */
 function route(){
- const h=location.hash,m=h.match(/^#item-(\d+)$/);
- if(m&&P[+m[1]]){showDetail(+m[1]);setView("detail");$("detail").hidden=false;$("pg").hidden=true;window.scrollTo(0,0);return}
+ const SE=window.SEO,h=location.hash,m=h.match(/^#item-(\d+)$/);
+ let pi=m&&P[+m[1]]?+m[1]:-1,rt=null;
+ if(pi<0&&SE){rt=SE.parseHash(h);if(rt&&rt.type==="product")pi=SE.productIndex(rt.slug)}
+ if(pi>=0){showDetail(pi);setView("detail");$("detail").hidden=false;$("pg").hidden=true;window.scrollTo(0,0);if(SE)SE.sync({type:"product",i:pi},{url:1});return}
  cur=-1;$("detail").hidden=true;$("pg").hidden=false;
- if(h==="#home"){setView("home");window.scrollTo(0,0);return}
+ if(SE&&rt&&rt.type==="category"){const ci=SE.catIndex(rt.cat),si=ci>=0&&rt.sub?SE.subIndex(ci,rt.sub):-1;
+  if(ci>=0&&(!rt.sub||si>=0)){if(cat!==ci||sub!==si){cat=ci;sub=si;$("q").value="";render()}
+   setView("all");if(!SE.takeSkip())scrollToProducts();SE.sync({type:"category",c:ci,s:si});return}}
+ if(h==="#home"){setView("home");window.scrollTo(0,0);if(SE)SE.sync({type:"home"});return}
  setView("all");
- if(h==="#products"){const pr=$("products"),hd=document.querySelector(".hd");window.scrollTo(0,Math.max(0,pr.getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-10));return}
- if(h!==""&&h!=="#"){const t=$(h.slice(1));if(t&&!t.hidden)t.scrollIntoView()}}
+ if(h==="#products"){if(!(SE&&SE.takeSkip()))scrollToProducts();if(SE)SE.sync(cat>=0?{type:"category",c:cat,s:sub}:{type:"products"});return}
+ if(h!==""&&h!=="#"){const t=$(h.slice(1));if(t&&!t.hidden)t.scrollIntoView()}
+ if(SE&&!(rt&&rt.type==="page"))SE.sync({type:"home"})}
 addEventListener("hashchange",route);
 
 /* enquiry */
@@ -329,7 +343,7 @@ const hsW=$("hsw"),hsI=$("hsIn"),hsR=$("hsRes");
 function hsClose(){hsW.hidden=true;hsR.innerHTML=""}
 function hsRun(){const q=hsI.value.toLowerCase().trim();if(!q){hsR.innerHTML="";return}
  const m=P.map((p,k)=>[p,k]).filter(([p])=>(p.n+" "+D[p.c][2][p.s][0]+" "+D[p.c][0]).toLowerCase().includes(q)).slice(0,8);
- hsR.innerHTML=m.length?m.map(([p,k])=>`<a href="#item-${k}">${esc(p.n)}<small>${esc(D[p.c][0])} · ${esc(D[p.c][2][p.s][0])}</small></a>`).join("")+`<a href="#products" data-all="1">See all results for "${esc(hsI.value.trim())}" »</a>`:`<div class="nr">No product found. Send us your custom requirement.</div>`}
+ hsR.innerHTML=m.length?m.map(([p,k])=>`<a ${pa(k)}>${esc(p.n)}<small>${esc(D[p.c][0])} · ${esc(D[p.c][2][p.s][0])}</small></a>`).join("")+`<a href="#products" data-all="1">See all results for "${esc(hsI.value.trim())}" »</a>`:`<div class="nr">No product found. Send us your custom requirement.</div>`}
 function hsAll(){const v=hsI.value.trim();hsClose();$("q").value=v;cat=-1;sub=-1;render();if(location.hash!="#products")location.hash="products";else $("products").scrollIntoView({behavior:"smooth"})}
 $("srchBtn").onclick=()=>{hsW.hidden=!hsW.hidden;if(!hsW.hidden){hsI.focus();hsRun()}else hsClose()};
 let hsT;hsI.addEventListener("input",()=>{clearTimeout(hsT);hsT=setTimeout(()=>{try{hsRun()}catch(e){hsR.innerHTML=""}},90)});
@@ -360,16 +374,18 @@ addEventListener("keydown",e=>{if(e.key=="Escape")closePM()});
 $("hQw").onclick=()=>$("heroQ").click();$("hQm").onclick=()=>$("heroM").click();
 
 function goCat(c){cat=c;sub=-1;$("q").value="";render();
+ if(window.SEO&&SEO.pick(c,-1,true))return;
  if(location.hash!="#products")location.hash="products";else $("products").scrollIntoView({behavior:"smooth"})}
 $("q").addEventListener("input",render);
 document.addEventListener("click",e=>{
+ const dh=e.target.closest("a[data-h]");if(dh&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&!e.defaultPrevented){e.preventDefault();location.hash=dh.dataset.h;return}
  const rm=e.target.closest("[data-rm]");if(rm){delete SP[enq[+rm.dataset.rm]];enq.splice(+rm.dataset.rm,1);drawList();refresh();return}
  const ed=e.target.closest("[data-ed]");if(ed){const nm=enq[+ed.dataset.ed];closeM();openPM(nm,true);return}
  const cp=e.target.closest("[data-copy]");if(cp){copyText(cp.dataset.copy,cp);return}
  const a=e.target.closest("[data-act]");
  if(a){const n=P[+a.dataset.i].n,k=a.dataset.act;if(k=="tog")openPM(n);else if(k=="q")openQC(n);else if(window.RFQ)RFQ.act(k,n);return}
- const ah=e.target.closest(".ah");if(ah){const i=+ah.dataset.cat;cat=cat==i?-1:i;sub=-1;$("q").value="";render();return}
- const al=e.target.closest(".al a");if(al){cat=+al.dataset.cat;sub=+al.dataset.sub;$("q").value="";render();if(innerWidth<900)$("out").scrollIntoView({behavior:"smooth"});return}
+ const ah=e.target.closest(".ah");if(ah){const i=+ah.dataset.cat;cat=cat==i?-1:i;sub=-1;$("q").value="";render();if(window.SEO)SEO.pick(cat,sub,false);return}
+ const al=e.target.closest(".al a");if(al){cat=+al.dataset.cat;sub=+al.dataset.sub;$("q").value="";render();if(innerWidth<900)$("out").scrollIntoView({behavior:"smooth"});if(window.SEO)SEO.pick(cat,sub,false);return}
  const lp=e.target.closest(".lp");if(lp){e.preventDefault();goCat(+lp.dataset.cat);return}
  const it=e.target.closest(".it");if(it){goCat(+it.dataset.c)}});
 document.addEventListener("keydown",e=>{if((e.key=="Enter"||e.key==" ")&&e.target.classList.contains("ah")){e.preventDefault();e.target.click()}});
@@ -421,14 +437,14 @@ const HSL=[["Jindal Steel & Pipe Fitting, GIDC Ankleshwar","hero_factory"],["Sma
 })();
 
 /* popups: Application, Technical, Our Moto */
-const POP={"#quality":"pop-quality","#about":"pop-about","#industries":"pop-industries","#technical":"pop-technical","#projects":"pop-projects"};
-function popOpen(h){const e=$(POP[h]);if(!e)return;document.querySelectorAll(".pop.on").forEach(x=>x.classList.remove("on"));e.classList.add("on");document.body.classList.add("noscroll");const b=e.querySelector(".box");if(b)b.scrollTop=0}
-function popClose(){document.querySelectorAll(".pop.on").forEach(x=>x.classList.remove("on"));document.body.classList.remove("noscroll")}
+const POP={"#quality":"pop-quality","#about":"pop-about","#industries":"pop-industries","#technical":"pop-technical","#projects":"pop-projects","#calculator":"pop-calc"};
+function popOpen(h){const e=$(POP[h]);if(!e)return;document.querySelectorAll(".pop.on").forEach(x=>x.classList.remove("on"));e.classList.add("on");document.body.classList.add("noscroll");const b=e.querySelector(".box");if(b)b.scrollTop=0;if(window.SEO)SEO.popupByHash(h)}
+function popClose(){document.querySelectorAll(".pop.on").forEach(x=>x.classList.remove("on"));document.body.classList.remove("noscroll");if(window.SEO)SEO.popup(null)}
 document.addEventListener("click",e=>{
  const a=e.target.closest("a[href]");if(a){const h=a.getAttribute("href");if(POP[h]){e.preventDefault();popOpen(h);return}}
  if(e.target.closest("[data-pclose]")||(e.target.classList&&e.target.classList.contains("pop")))popClose()});
 addEventListener("keydown",e=>{if(e.key=="Escape")popClose()});
-if(POP[location.hash]){const h=location.hash;history.replaceState(null,"",location.pathname+location.search);popOpen(h)}
+if(POP[location.hash])popOpen(location.hash);
 
 $("lp1").outerHTML=TH("pipes");$("lp2").outerHTML=TH("coil");
 

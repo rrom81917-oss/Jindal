@@ -4,8 +4,11 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite --open",
+    "prebuild": "node scripts/generate-seo.mjs",
     "build": "vite build",
-    "build:full": "npm run images && vite build",
+    "seo": "node scripts/generate-seo.mjs",
+    "verify:seo": "node scripts/verify-seo.mjs",
+    "build:full": "npm run images && npm run build",
     "preview": "vite preview",
     "images": "node scripts/optimize-images.mjs",
     "verify": "node scripts/verify-assets.mjs",
