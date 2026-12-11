@@ -25,7 +25,8 @@ function build(){var s=SH[shS.value],h="";
  [].forEach.call(inB.querySelectorAll("input"),function(e){e.addEventListener("input",calc)});calc()}
 var last="";
 function fmt(x){return (Math.round(x*1000)/1000).toLocaleString("en-IN",{maximumFractionDigits:3})}
-function calc(){var s=SH[shS.value],d=MAT[maS.value][1],v={};
+function calc(){try{calc0();if(window.__A)__A.pulse(["cPc","cTot","cPm"])}catch(e){["cPc","cTot","cPm"].forEach(function(i){var x=$(i);if(x)x.textContent="-"});last=""}}
+function calc0(){var s=SH[shS.value],d=MAT[maS.value][1],v={};
  s.f.forEach(function(x){v[x[0]]=Math.max(0,parseFloat($("c_"+x[0]).value)||0)});
  var q=Math.max(1,parseInt($("c_q").value)||1),pm=0,pc=0,L=0;
  if(s.k==="m"){L=Math.max(0,parseFloat($("c_L").value)||0);pm=s.a(v)*d/1000;pc=pm*L;$("cPm").textContent=fmt(pm)+" kg/m"}

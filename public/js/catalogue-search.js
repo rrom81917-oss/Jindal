@@ -8,7 +8,8 @@ function hl(root,q){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,nu
  a.forEach(function(t){var x=t.nodeValue,l=x.toLowerCase(),i=l.indexOf(q);if(i<0)return;var f=document.createDocumentFragment(),p=0;
   while(i>=0){f.appendChild(document.createTextNode(x.slice(p,i)));var m=document.createElement("mark");m.className="ts";m.textContent=x.slice(i,i+q.length);f.appendChild(m);p=i+q.length;i=l.indexOf(q,p)}
   f.appendChild(document.createTextNode(x.slice(p)));t.parentNode.replaceChild(f,t)})}
-function run(){clr();var q=Q.value.trim().toLowerCase(),any=false;
+function run(){try{go()}catch(e){try{clr()}catch(x){}no.classList.remove("on")}finally{Q.classList.remove("ts-busy")}}
+function go(){clr();var q=Q.value.trim().toLowerCase(),any=false;
  if(!q){no.classList.remove("on");return}
  blocks().forEach(function(b){var h=b.querySelector("h2,h3"),ht=h?h.textContent.toLowerCase():"";
   if(b.textContent.toLowerCase().indexOf(q)<0){b.classList.add("ts-hide");return}
@@ -18,6 +19,6 @@ function run(){clr();var q=Q.value.trim().toLowerCase(),any=false;
   hl(b,q)});
  no.classList.toggle("on",!any);
  var f=T.querySelector("mark.ts");if(f&&f.scrollIntoView)f.scrollIntoView({block:"center",behavior:"smooth"})}
-var tm;Q.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(run,180)});
+var tm,raf=window.requestAnimationFrame||function(f){setTimeout(f,16)};Q.addEventListener("input",function(){clearTimeout(tm);Q.classList.add("ts-busy");tm=setTimeout(function(){raf(run)},180)});
 Q.addEventListener("search",run);
 })();

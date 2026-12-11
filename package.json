@@ -5,9 +5,14 @@
   "scripts": {
     "dev": "vite --open",
     "build": "vite build",
-    "preview": "vite preview"
+    "build:full": "npm run images && vite build",
+    "preview": "vite preview",
+    "images": "node scripts/optimize-images.mjs",
+    "verify": "node scripts/verify-assets.mjs",
+    "verify:dist": "node scripts/verify-assets.mjs --dist"
   },
   "devDependencies": {
+    "sharp": "^0.35.6",
     "vite": "^5.4.0"
   }
 }

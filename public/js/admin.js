@@ -37,7 +37,7 @@ AD.ops.forEach(apply);if(AD.ops.length)rebuildP();
 /* ---- hooks ---- */
 var ON=false;try{ON=sessionStorage.getItem(SS)=="1"}catch(e){}
 var det0=det;det=function(p){var b=det0(p),o=AD.ov[p];if(!o)return b;return{mat:o.mat||b.mat,std:o.std||b.std,size:o.size||b.size,feat:o.feat||b.feat,use:o.use||b.use}};
-var TH0=TH;TH=function(k,n){var o=n&&AD.ov[n];if(o&&o.img)return '<img class="ph" src="'+o.img+'" alt="'+esc(n)+'">';return TH0(k,n)};
+var TH0=TH;TH=function(k,n){var o=n&&AD.ov[n];if(o&&o.img)return '<img loading="lazy" decoding="async" class="ph" src="'+o.img+'" alt="'+esc(n)+'">';return TH0(k,n)};
 var render0=render;render=function(){render0();if(ON)decor()};
 var sd0=showDetail;showDetail=function(i){sd0(i);if(ON)decorDetail(i)};
 function decor(){document.querySelectorAll("#out .pa").forEach(function(a){var l=a.querySelector("h3 a");if(!l)return;var k=+l.getAttribute("href").replace("#item-",""),r=a.querySelector(".row");if(!r||r.querySelector(".adm-b"))return;
@@ -105,8 +105,8 @@ function mut(fn){var snap=JSON.stringify(AD);fn();if(!save()){AD=JSON.parse(snap
 function heroMgr(){
  var del=AD.heroDel||[],cu=AD.hero||[],b=(window.__HSL||[]).filter(function(x){return del.indexOf(x.k)<0});
  var h='<h3>Hero images (industrial slides)</h3><div class="adm-list">';
- b.forEach(function(x){h+='<div class="adm-it"><img src="'+IM[x.k]+'" alt=""><span>'+esc(x.t)+'</span><button type="button" class="btn out sm" data-hd="b:'+esc(x.k)+'">Delete</button></div>'});
- cu.forEach(function(x){h+='<div class="adm-it"><img src="'+x.img+'" alt=""><span>'+esc(x.t||"Industrial image")+' (added)</span><button type="button" class="btn out sm" data-hd="c:'+esc(x.id)+'">Delete</button></div>'});
+ b.forEach(function(x){h+='<div class="adm-it"><img loading="lazy" decoding="async" src="'+IM[x.k]+'" alt=""><span>'+esc(x.t)+'</span><button type="button" class="btn out sm" data-hd="b:'+esc(x.k)+'">Delete</button></div>'});
+ cu.forEach(function(x){h+='<div class="adm-it"><img loading="lazy" decoding="async" src="'+x.img+'" alt=""><span>'+esc(x.t||"Industrial image")+' (added)</span><button type="button" class="btn out sm" data-hd="c:'+esc(x.id)+'">Delete</button></div>'});
  if(!b.length&&!cu.length)h+='<p style="margin:6px">No images left. The default artwork slides will show.</p>';
  h+='</div><label>Add new industrial image</label><input id="h-t" placeholder="Caption, e.g. Refinery piping"><input id="h-f" type="file" accept="image/*" style="margin-top:6px"><div class="adm-err" id="h-e"></div><div class="adm-row">'+(del.length?'<button class="btn out sm" type="button" id="h-rs">Restore deleted defaults</button>':'')+'<button class="btn out sm" type="button" id="h-x">Close</button><button class="btn sm" type="button" id="h-ok">Add image</button></div>';
  var o=modal(h);
@@ -121,8 +121,8 @@ function heroMgr(){
 function projMgr(){
  var del=AD.pjDel||[],cu=AD.pj||[],b=(window.__PJB||[]).filter(function(x){return del.indexOf(x.id)<0});
  var h='<h3>Our Projects</h3><div class="adm-list">';
- b.forEach(function(x){h+='<div class="adm-it"><img src="'+x.im+'" alt=""><span>'+esc(x.t)+'</span><button type="button" class="btn out sm" data-pd="b:'+esc(x.id)+'">Delete</button></div>'});
- cu.forEach(function(x){h+='<div class="adm-it"><img src="'+x.img+'" alt=""><span><b>'+esc(x.t)+'</b>'+(x.d?'<br><small>'+esc(x.d)+'</small>':'')+'</span><button type="button" class="btn out sm" data-pd="c:'+esc(x.id)+'">Delete</button></div>'});
+ b.forEach(function(x){h+='<div class="adm-it"><img loading="lazy" decoding="async" src="'+x.im+'" alt=""><span>'+esc(x.t)+'</span><button type="button" class="btn out sm" data-pd="b:'+esc(x.id)+'">Delete</button></div>'});
+ cu.forEach(function(x){h+='<div class="adm-it"><img loading="lazy" decoding="async" src="'+x.img+'" alt=""><span><b>'+esc(x.t)+'</b>'+(x.d?'<br><small>'+esc(x.d)+'</small>':'')+'</span><button type="button" class="btn out sm" data-pd="c:'+esc(x.id)+'">Delete</button></div>'});
  if(!b.length&&!cu.length)h+='<p style="margin:6px">No projects.</p>';
  h+='</div><label>Add new project</label><input id="p-t" placeholder="Project name *"><textarea id="p-d" placeholder="Project details (location, material, size, year...)" style="margin-top:6px"></textarea><input id="p-f" type="file" accept="image/*" style="margin-top:6px"><div class="adm-err" id="p-e"></div><div class="adm-row">'+(del.length?'<button class="btn out sm" type="button" id="p-rs">Restore deleted defaults</button>':'')+'<button class="btn out sm" type="button" id="p-x">Close</button><button class="btn sm" type="button" id="p-ok">Add project</button></div>';
  var o=modal(h);
@@ -143,7 +143,7 @@ function tcRender(){var host=document.getElementById("tnew");if(!host)return;
 function techMgr(){
  var o=modal('<h3>Technical catalogue images</h3><div class="adm-list" id="tc-l"></div><label>Add new image (table, chart, drawing)</label><input id="tc-t" placeholder="Heading *, e.g. Flange dimension chart"><input id="tc-n" placeholder="Note (optional)" style="margin-top:6px"><input id="tc-f" type="file" accept="image/*" style="margin-top:6px"><div class="adm-err" id="tc-e"></div><div class="adm-row"><button class="btn out sm" type="button" id="tc-x">Close</button><button class="btn sm" type="button" id="tc-ok">Add image</button></div>');
  var L=o.querySelector("#tc-l"),er=o.querySelector("#tc-e");
- function list(){var c=AD.tc||[];L.innerHTML=c.length?c.map(function(x,i){return '<div class="adm-it"><img src="'+x.img+'" alt=""><span>'+esc(x.t||"")+'</span>'+(i?'<button type="button" class="btn out sm" data-tu="'+i+'" title="Move up">↑</button>':'')+'<button type="button" class="btn out sm" data-td="'+i+'">Delete</button></div>'}).join(""):'<p style="margin:6px">No images added yet. Added images appear at the end of the Technical Catalogue.</p>'}
+ function list(){var c=AD.tc||[];L.innerHTML=c.length?c.map(function(x,i){return '<div class="adm-it"><img loading="lazy" decoding="async" src="'+x.img+'" alt=""><span>'+esc(x.t||"")+'</span>'+(i?'<button type="button" class="btn out sm" data-tu="'+i+'" title="Move up">↑</button>':'')+'<button type="button" class="btn out sm" data-td="'+i+'">Delete</button></div>'}).join(""):'<p style="margin:6px">No images added yet. Added images appear at the end of the Technical Catalogue.</p>'}
  list();
  L.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("button");if(!t)return;
   if(t.hasAttribute("data-td")){if(!confirm("Delete this image from the Technical Catalogue?"))return;var k=+t.getAttribute("data-td");if(mut(function(){AD.tc.splice(k,1)})){tcRender();list()}}
@@ -158,7 +158,7 @@ function safeLink(u){u=(u||"").trim();if(!u)return"";if(/^(https?:|tel:|mailto:|
 function noteShow(force){var n=AD.notice;if(!n||!(n.t||n.m||n.img))return;
  if(!force){if(!n.on)return;if(n.until){var e=new Date(n.until+"T23:59:59");if(!isNaN(e)&&Date.now()>e.getTime())return}try{if(sessionStorage.getItem("jsp_note_"+n.id))return}catch(x){}}
  var old=document.getElementById("npop");if(old)old.remove();
- var lk=safeLink(n.bl),o=el('<div class="npop" id="npop" role="dialog" aria-modal="true" aria-label="Notice"><div class="nbx"><button type="button" class="nx" aria-label="Close notice">✕</button>'+(n.img?'<img class="nim" src="'+n.img+'" alt="">':'')+'<div class="nbd"><span class="ntg">Notice</span>'+(n.t?'<h3>'+esc(n.t)+'</h3>':'')+(n.m?'<p>'+esc(n.m)+'</p>':'')+(lk&&n.bt?'<a class="btn alt" href="'+esc(lk)+'"'+(/^https?:/i.test(lk)?' target="_blank" rel="noopener"':'')+'>'+esc(n.bt)+'</a>':'')+'</div></div></div>');
+ var lk=safeLink(n.bl),o=el('<div class="npop" id="npop" role="dialog" aria-modal="true" aria-label="Notice"><div class="nbx"><button type="button" class="nx" aria-label="Close notice">✕</button>'+(n.img?'<img loading="lazy" decoding="async" class="nim" src="'+n.img+'" alt="">':'')+'<div class="nbd"><span class="ntg">Notice</span>'+(n.t?'<h3>'+esc(n.t)+'</h3>':'')+(n.m?'<p>'+esc(n.m)+'</p>':'')+(lk&&n.bt?'<a class="btn alt" href="'+esc(lk)+'"'+(/^https?:/i.test(lk)?' target="_blank" rel="noopener"':'')+'>'+esc(n.bt)+'</a>':'')+'</div></div></div>');
  function close(){o.remove();document.removeEventListener("keydown",key);if(!force)try{sessionStorage.setItem("jsp_note_"+n.id,"1")}catch(x){}}
  function key(e){if(e.key=="Escape")close()}
  o.addEventListener("click",function(e){if(e.target===o||e.target.closest(".nx")||e.target.closest("a.btn"))close()});

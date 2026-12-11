@@ -1,0 +1,60 @@
+/* ==========================================================================
+   ux.css - loading states and transitions: image shimmer, skeleton cards,
+   filter fade-in, zoom spinner, search / calculator feedback.
+   Every effect is cosmetic: nothing is hidden if JS or an image fails.
+   ========================================================================== */
+@keyframes uxShimmer{to{background-position:-200% 0}}
+@keyframes uxIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes uxFade{from{opacity:0}to{opacity:1}}
+@keyframes uxSpin{to{transform:rotate(360deg)}}
+@keyframes uxVal{0%{background:var(--tag);transform:scale(1.04)}100%{background:transparent;transform:none}}
+
+/* images: shimmer while loading, soft fade-in when ready, tidy placeholder when missing */
+img.img-wait{background:linear-gradient(90deg,#e6ebf0 25%,#f4f7fa 50%,#e6ebf0 75%) 0 0/200% 100%;animation:uxShimmer 1.3s linear infinite;min-height:48px}
+img.ld{animation:uxFade .25s ease}
+img.img-broken{object-fit:contain!important;background:#e8edf2!important;opacity:.9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) img.img-wait{background:linear-gradient(90deg,#222c35 25%,#2c3843 50%,#222c35 75%) 0 0/200% 100%}}
+:root[data-theme="dark"] img.img-wait{background:linear-gradient(90deg,#222c35 25%,#2c3843 50%,#222c35 75%) 0 0/200% 100%}
+
+/* hero slides: neutral steel colour until the photo is ready, gradient stays if it fails */
+.hs{background-color:#26323c}
+.hs.hs-fail{background-image:linear-gradient(135deg,#2b3946,#16202a)}
+
+/* catalogue: cards ease in when the filter or search changes */
+#out .pa,#out .gh{animation:uxIn .24s ease both}
+.sk-list{display:grid;gap:14px;margin-top:14px}
+.sk-card{display:flex;gap:16px;padding:16px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+.sk-card i{flex:none;width:128px;height:128px;border-radius:8px}
+.sk-card div{flex:1;display:grid;gap:10px;align-content:start}
+.sk-card b{display:block;height:14px;border-radius:6px}.sk-card b:first-child{width:55%}.sk-card b:last-child{width:80%}
+.sk-card i,.sk-card b{background:linear-gradient(90deg,#e6ebf0 25%,#f4f7fa 50%,#e6ebf0 75%) 0 0/200% 100%;animation:uxShimmer 1.3s linear infinite}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sk-card i,:root:not([data-theme="light"]) .sk-card b{background:linear-gradient(90deg,#222c35 25%,#2c3843 50%,#222c35 75%) 0 0/200% 100%}}
+:root[data-theme="dark"] .sk-card i,:root[data-theme="dark"] .sk-card b{background:linear-gradient(90deg,#222c35 25%,#2c3843 50%,#222c35 75%) 0 0/200% 100%}
+@media(max-width:600px){.sk-card i{width:84px;height:84px}}
+
+/* header search results */
+#hsRes a{animation:uxFade .15s ease}
+
+/* technical catalogue search: busy indicator on the input */
+#tsQ.ts-busy{background-image:radial-gradient(circle,var(--pri) 0 2px,transparent 3px);background-repeat:no-repeat;background-position:right 12px center;background-size:14px 14px;animation:uxPulseDot .9s ease-in-out infinite}
+@keyframes uxPulseDot{50%{background-size:7px 7px}}
+#tsNo{transition:opacity .2s}
+
+/* image zoom viewer: spinner until the picture arrives */
+#zm .zmw{position:relative;min-height:120px}
+#zm.zm-loading .zmw::after{content:"";position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border:4px solid rgba(120,130,140,.35);border-top-color:var(--pri);border-radius:50%;animation:uxSpin .8s linear infinite}
+#zm.zm-loading #zmI{opacity:.25}
+#zmI{transition:opacity .2s,width .2s ease}
+
+/* weight calculator: result flash when numbers change */
+.val-upd{animation:uxVal .5s ease;border-radius:4px}
+#pop-calc .out,#cPc,#cTot,#cPm{transition:color .2s}
+
+@media(prefers-reduced-motion:reduce){
+  #out .pa,#out .gh,img.ld,#hsRes a,.val-upd{animation:none}
+  img.img-wait,.sk-card i,.sk-card b{animation:none}
+  #zmI{transition:none}
+}
+
+/* technical charts: reserve room while the (lazy) chart loads so the page does not jump */
+.tbi.img-wait{min-height:320px}

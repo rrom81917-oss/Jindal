@@ -16,7 +16,7 @@ var P=$("pop-technical"),W=$("wmI"),lg=document.querySelector(".brand img.lg");
 if(W&&lg)W.src=lg.src;else if(W)W.style.display="none";
 function on(){document.body.classList.add("print-tech")}
 function off(){document.body.classList.remove("print-tech")}
-$("tPrint").addEventListener("click",function(){on();setTimeout(function(){window.print()},60)});
+if($("tPrint"))$("tPrint").addEventListener("click",function(){on();setTimeout(function(){window.print()},60)});
 window.addEventListener("beforeprint",function(){if(P&&P.classList.contains("on"))on()});
 window.addEventListener("afterprint",off);
 })();

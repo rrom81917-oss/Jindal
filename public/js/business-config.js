@@ -104,7 +104,7 @@ const BIZ = {
   ],
 
   /* Your own certificates / registrations (ISO, GST, IEC, UDYAM, etc.). Leave empty to hide the block.
-     Example: { title: "ISO 9001:2015", issuer: "Certification body", no: "Certificate no.", img: "images/iso9001.jpg" } */
+     Example: { title: "ISO 9001:2015", issuer: "Certification body", no: "Certificate no.", img: "your-certificate.jpg" } */
   licenses: [],
 
   /* Engineering & project showcase. product = exact catalogue name (shows "Add to RFQ" when it exists). */

@@ -8,7 +8,7 @@
 (function () {
   "use strict";
   var B = BIZ, el = function (id) { return document.getElementById(id); };
-  var img = function (k) { return "images/" + k + ".jpg"; };
+  var img = function (k) { var u = "images/" + k + ".jpg"; return window.__A ? __A.img(u) : u; };
   var catLabel = {}; B.projectFilters.forEach(function (f) { catLabel[f[0]] = f[1]; });
 
   /* ---------- Buyer paths ---------- */
