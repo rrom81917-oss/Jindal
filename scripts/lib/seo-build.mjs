@@ -83,6 +83,25 @@ export function robotsTxt(site, noindex) {
   return "User-agent: *\nAllow: /\n\nSitemap: " + site + "sitemap.xml\n";
 }
 
+
+/* llms.txt: plain-text site summary for AI assistants and agents (llmstxt.org format: one H1, a short
+   summary, then link lists). Built from business-config.js and the catalogue, so it follows SITE_URL. */
+export function llmsTxt(ctx, site) {
+  const { C, ix, cat } = ctx, B = cat.BIZ, link = (name, v, note) => "- [" + name + "](" + site + C.routePath(v, ix).replace(/^\//, "") + ")" + (note ? ": " + note : "");
+  const lines = [
+    "# " + B.company, "",
+    "> Manufacturer, bulk and retail supplier and global exporter of industrial pipes, flanges, valves, expansion bellows, dairy (TC / SMS) fittings, sheets, plates, bars and fasteners from GIDC Ankleshwar, Gujarat, India. Ready stock and custom fabrication to ASTM / ASME and IS standards, with EN 10204 3.1 MTC on request. Supplies buyers across India and exports to the UAE, Saudi Arabia, Qatar, Oman, USA and Europe.", "",
+    "## Contact", "",
+    "- Phone / WhatsApp: " + B.phoneShow, "- Email: " + B.email, "- Address: " + B.address, "",
+    "## Product categories", ""
+  ];
+  ix.cats.forEach((c, ci) => lines.push(link(c.name, { type: "category", c: ci, s: -1 })));
+  lines.push("", "## Technical information and tools", "");
+  Object.keys(C.PAGES).forEach((key) => lines.push(link(C.PAGES[key].title.split(" | ")[0].split(":")[0], { type: "page", key })));
+  lines.push("", "## How to buy", "", "- Add items to the RFQ cart on the site, or send grade, size, standard, quantity and delivery location by WhatsApp or email for a factory quote.", "- Buyer types served: B2B bulk, B2C retail and export consignments.", "");
+  return lines.join("\n");
+}
+
 /* ------------------------------------------------------------------ prerendered pages */
 const esc = x;
 const attrs = (a) => Object.keys(a).map((k) => (a[k] === "" ? k : k + '="' + esc(a[k]) + '"')).join(" ");
