@@ -105,3 +105,13 @@ img.img-broken{object-fit:contain!important;background:#e8edf2!important;opacity
   text-decoration: underline !important;
   text-underline-offset: 2px;
 }
+
+/* High-contrast accessibility fix for header & category accordions */
+header small, .hdt, .hdt * {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+.ah, .ah span {
+  color: #0f172a !important;
+  font-weight: 600 !important;
+}
