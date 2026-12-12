@@ -95,3 +95,13 @@ img.img-broken{object-fit:contain!important;background:#e8edf2!important;opacity
 #seo-static figure img{max-width:100%;height:auto;border:1px solid var(--bd);border-radius:8px}
 .js #seo-static{display:none}
 @media(max-width:700px){#seo-static ul{columns:1}#seo-static .seo-spec td:first-child{width:120px}}
+
+/* Accessibility fix for breadcrumb contrast & link distinguishability */
+.bc, .bc span {
+  color: #1e293b !important;
+}
+.bc a {
+  color: #0f4c81 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+}

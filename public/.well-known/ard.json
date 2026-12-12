@@ -1,20 +1,22 @@
 {
-  "schema_version": "1.0",
+  "version": "1.0",
   "name": "Jindal Pipe Fitting",
-  "description": "Manufacturer, Supplier, and Global Exporter of Industrial Pipes, Flanges, Valves, Expansion Bellows, and Engineering Solutions.",
+  "description": "Manufacturer, Bulk & Retail Supplier, and Global Exporter of Industrial Pipes, Flanges, Valves, Expansion Bellows, Dairy TC Fittings, and Engineering Solutions.",
   "url": "https://www.jindalpipefitting.com/",
-  "resources": [
+  "entries": [
     {
       "name": "llms_txt",
-      "type": "documentation",
       "url": "https://www.jindalpipefitting.com/llms.txt",
-      "media_type": "text/plain"
+      "type": "llms-txt",
+      "mediaType": "text/plain",
+      "description": "Structured markdown summary of products, standards, and export capabilities."
     },
     {
       "name": "sitemap",
-      "type": "catalog_index",
       "url": "https://www.jindalpipefitting.com/sitemap.xml",
-      "media_type": "application/xml"
+      "type": "sitemap",
+      "mediaType": "application/xml",
+      "description": "Complete XML sitemap of 507 product and category pages."
     }
   ]
 }
