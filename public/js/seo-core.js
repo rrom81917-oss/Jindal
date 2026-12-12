@@ -259,8 +259,12 @@
       if (!generic(d.std)) props.push(["Standard", d.std]);
       if (!generic(d.size)) props.push(["Size range", d.size]);
       if (f.use) props.push(["Applications", f.use]);
+      /* Deliberately "Thing", not "Product": Google's Product snippets require offers (price), review or
+         aggregateRating, and this is a quote-only catalogue with none of those. Typing it as Product
+         raised the Search Console critical issue "Either 'offers', 'review' or 'aggregateRating' should be
+         specified". Switch back to "Product" only once real, verifiable prices or reviews are added. */
       var prod = {
-        "@type": "Product", "@id": m.url + "#product", name: f.p.n, url: m.url,
+        "@type": "Thing", "@id": m.url + "#product", name: f.p.n, url: m.url,
         description: clip([d.feat, f.use ? "Applications: " + f.use + "." : ""].filter(Boolean).join(". ").replace(/\.\./g, "."), 480) || f.p.n,
         category: f.cat.name + " > " + f.sub.name,
         image: [m.imageUrl],

@@ -37,7 +37,8 @@ for (const loc of locs) {
   else try {
     const g = JSON.parse(ld[1])["@graph"], types = g.flatMap((n) => [].concat(n["@type"]));
     if (!types.includes("Organization")) err(loc + ": no Organization in JSON-LD");
-    if (/\/product\//.test(loc) && !types.includes("Product")) err(loc + ": no Product in JSON-LD");
+    if (/\/product\//.test(loc) && !g.some((n) => n["@id"] && n["@id"].endsWith("#product"))) err(loc + ": no product entity in JSON-LD");
+    if (types.includes("Product")) err(loc + ": JSON-LD uses type Product without offers/review/aggregateRating (Search Console critical issue)");
     if (JSON.stringify(g).match(/"(price|offers|aggregateRating|review)"/)) err(loc + ": JSON-LD contains price/offers/rating");
   } catch (e) { err(loc + ": JSON-LD is not valid JSON"); }
   if (/\/(product|category)\//.test(loc) && !h.includes('id="seo-static"')) err(loc + ": crawlable block missing");

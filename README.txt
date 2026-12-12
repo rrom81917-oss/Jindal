@@ -36,4 +36,8 @@ SEO / SEARCH DISCOVERABILITY
 Local preview of the production build: SITE_URL=http://localhost:4173 npm run build && npm run preview
 Hash links (#/product/<slug>, #/category/<cat>) are what visitors see in the address bar; search engines
 index the real paths (/product/<slug>/) which the sitemap lists and each page's canonical points to.
-Product JSON-LD deliberately has no price, offers or rating: add them only when verified.
+Product pages are marked up as schema.org "Thing" (not "Product") on purpose: Google's Product snippets
+need offers (with a price), a review or an aggregateRating, and this catalogue is quote-only. Using type
+Product without them triggers the Search Console critical issue "Either 'offers', 'review' or
+'aggregateRating' should be specified". Switch it back to "Product" (public/js/seo-core.js) only when you
+add real, verifiable prices or genuine customer reviews. Never invent either.
