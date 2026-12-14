@@ -229,8 +229,8 @@
       logo: { "@type": "ImageObject", url: site + "images/logo.png" }, image: site + "images/logo.png",
       description: "Manufacturer, bulk and retail supplier, importer, stock holder and global exporter of stainless steel, mild steel, carbon steel, alloy steel and GI pipes, fittings, flanges, valves, expansion bellows, dairy fittings, sheets, plates, bars and fasteners from GIDC Ankleshwar, Gujarat, to ASTM / ASME and IS standards with EN 10204 3.1 MTC. We serve B2B / bulk project buyers, B2C / retail and workshop buyers, and export customers" + (who.length ? ": " + who.join("; ") : "") + ". Custom sizes and grades are supplied against your drawing or requirement.",
       address: { "@type": "PostalAddress", streetAddress: "Plot No. 307, 308 to 311, Nr. Ramdev Chokdi, GIDC", addressLocality: "Ankleshwar", addressRegion: "Gujarat", postalCode: "393002", addressCountry: "IN" },
-      telephone: phone, email: b.email || "jindalpipefitting@gmail.com",
-      contactPoint: [{ "@type": "ContactPoint", contactType: "sales", telephone: phone, email: b.email || "jindalpipefitting@gmail.com", areaServed: ["IN", "Worldwide"] }],
+      telephone: phone, email: b.email || "sales@jindalpipefitting.com",
+      contactPoint: [{ "@type": "ContactPoint", contactType: "sales", telephone: phone, email: b.email || "sales@jindalpipefitting.com", areaServed: ["IN", "Worldwide"] }],
       areaServed: ["India", "United Arab Emirates", "Saudi Arabia", "Qatar", "Oman", "United States", "Europe", "Worldwide"],
       knowsAbout: ix.cats.map(function (c) { return c.name; }).concat(["ASTM / ASME standards", "IS standards", "EN 10204 3.1 MTC", "Export of pipes, flanges and valves"])
     };

@@ -9,7 +9,7 @@ const BIZ = {
   company: "Jindal Steel & Pipe Fitting",
   phone: "919712537663",
   phoneShow: "+91 97125 37663",
-  email: "jindalpipefitting@gmail.com",
+  email: "sales@jindalpipefitting.com",
   address: "Plot No. 307, 308 to 311, Nr. Ramdev Chokdi, GIDC Ankleshwar 393002, Gujarat",
 
   /* Quick-pick material grades shown as chips in the RFQ form (user can still type any grade) */

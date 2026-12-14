@@ -39,7 +39,7 @@ function calc0(){var s=SH[shS.value],d=MAT[maS.value][1],v={};
  last=l.join("\n")}
 shS.addEventListener("change",build);maS.addEventListener("change",calc);
 $("cWa").addEventListener("click",function(){window.open("https://wa.me/919712537663?text="+encodeURIComponent(last),"_blank","noopener")});
-$("cMail").addEventListener("click",function(){location.href="mailto:jindalpipefitting@gmail.com?subject="+encodeURIComponent("Enquiry - Jindal Steel & Pipe Fitting")+"&body="+encodeURIComponent(last)});
+$("cMail").addEventListener("click",function(){location.href="mailto:sales@jindalpipefitting.com?subject="+encodeURIComponent("Enquiry - Jindal Steel & Pipe Fitting")+"&body="+encodeURIComponent(last)});
 $("calcBtn").addEventListener("click",function(){if(typeof popOpen==="function"&&window.SEO){popOpen("#calculator");return}document.querySelectorAll(".pop.on").forEach(function(x){x.classList.remove("on")});$("pop-calc").classList.add("on");document.body.classList.add("noscroll");var b=$("pop-calc").querySelector(".box");if(b)b.scrollTop=0});
 build();
 })();

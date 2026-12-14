@@ -306,7 +306,7 @@ $("wa").addEventListener("click",e=>{updWA();if(!$("n").value.trim()||!$("mo").v
 $("cpy").onclick=function(){updWA();copyText($("pv").value,this,$("pv"))};
 $("cls").onclick=closeM;$("m").addEventListener("click",e=>{if(e.target.id=="m")closeM()});
 addEventListener("keydown",e=>{if(e.key=="Escape")closeM()});
-$("enqBtn").onclick=openEnq;$("enqBtn2").onclick=openEnq;$("heroM").onclick=()=>{const t=enq.length?msg():"Hello Jindal Steel & Pipe Fitting,\n\nI need a quote for your products. Please share price and availability.\n\nName:\nMobile:\nCompany / City:\nProducts, size, quantity:";location.href="mailto:jindalpipefitting@gmail.com?subject="+encodeURIComponent("Quotation Request - Jindal Steel & Pipe Fitting")+"&body="+encodeURIComponent(t)};
+$("enqBtn").onclick=openEnq;$("enqBtn2").onclick=openEnq;$("heroM").onclick=()=>{const t=enq.length?msg():"Hello Jindal Steel & Pipe Fitting,\n\nI need a quote for your products. Please share price and availability.\n\nName:\nMobile:\nCompany / City:\nProducts, size, quantity:";location.href="mailto:sales@jindalpipefitting.com?subject="+encodeURIComponent("Quotation Request - Jindal Steel & Pipe Fitting")+"&body="+encodeURIComponent(t)};
 $("heroQ").onclick=()=>{const t=enq.length?msg():"Hello Jindal Steel & Pipe Fitting, I need a quote for your products. Please share price and availability.";window.open("https://wa.me/"+PH+"?text="+encodeURIComponent(t),"_blank","noopener")};
 
 
@@ -322,7 +322,7 @@ function buildPDF(blocks,ttl){const W=595,H=842,M=40,MAXW=W-2*M,pages=[];let c="
   if(y-ls.length*lh<60)np();
   ls.forEach(l=>{y-=lh;c+="BT /"+(b.b?"F2":"F1")+" "+s+" Tf "+(b.col||"0.1 0.1 0.1")+" rg "+x+" "+y+" Td ("+pe(l)+") Tj ET\n"});y-=(b.gap||0)});
  pages.push(c);
- pages.forEach((p,i)=>{pages[i]=p+"0.8 0.8 0.8 RG 0.6 w "+M+" 42 m "+(W-M)+" 42 l S\nBT /F1 8 Tf 0.35 0.35 0.35 rg "+M+" 30 Td (Jindal Steel & Pipe Fitting | GIDC Ankleshwar 393002, Gujarat | +91 97125 37663 | jindalpipefitting@gmail.com) Tj ET\nBT /F1 8 Tf 0.35 0.35 0.35 rg "+(W-M-40)+" 20 Td (Page "+(i+1)+" of "+pages.length+") Tj ET\n"});
+ pages.forEach((p,i)=>{pages[i]=p+"0.8 0.8 0.8 RG 0.6 w "+M+" 42 m "+(W-M)+" 42 l S\nBT /F1 8 Tf 0.35 0.35 0.35 rg "+M+" 30 Td (Jindal Steel & Pipe Fitting | GIDC Ankleshwar 393002, Gujarat | +91 97125 37663 | sales@jindalpipefitting.com) Tj ET\nBT /F1 8 Tf 0.35 0.35 0.35 rg "+(W-M-40)+" 20 Td (Page "+(i+1)+" of "+pages.length+") Tj ET\n"});
  let out="%PDF-1.4\n";const off=[];const add=(n,b)=>{off[n]=out.length;out+=n+" 0 obj\n"+b+"\nendobj\n"};
  add(1,"<< /Type /Catalog /Pages 2 0 R >>");add(2,"<< /Type /Pages /Kids ["+pages.map((_,i)=>(6+2*i)+" 0 R").join(" ")+"] /Count "+pages.length+" >>");
  add(3,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");add(4,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
@@ -346,10 +346,10 @@ function dlPDF(b,fn){const a=document.createElement("a");a.href=URL.createObject
 function sendQuote(){if(!needInfo())return;closeM();$("smN").textContent="";$("smS").hidden=!canShareF();$("sm").classList.add("on")}
 function closeSM(){$("sm").classList.remove("on")}
 $("smW").onclick=()=>{const r=mkQuote();dlPDF(r.blob,r.fn);$("smN").textContent="PDF saved as "+r.fn+". In the WhatsApp chat with Jindal Steel & Pipe Fitting tap the attach (clip) icon, choose Document and select this PDF, then send.";window.open("https://wa.me/919712537663?text="+encodeURIComponent(msg()+"\n\nQuotation PDF: "+r.fn+" (attached)"),"_blank")};
-$("smE").onclick=()=>{const r=mkQuote();dlPDF(r.blob,r.fn);$("smN").textContent="PDF saved as "+r.fn+". In the email, attach this PDF and press send.";location.href="mailto:jindalpipefitting@gmail.com?subject="+encodeURIComponent("Quotation Request "+r.ref+" - Jindal Steel & Pipe Fitting")+"&body="+encodeURIComponent(msg()+"\n\nPlease find the quotation PDF attached: "+r.fn)};
-$("smS").onclick=async()=>{const r=mkQuote();try{const f=new File([r.blob],r.fn,{type:"application/pdf"});await navigator.share({files:[f],title:"Quotation Request - Jindal Steel & Pipe Fitting",text:"Quotation request for Jindal Steel & Pipe Fitting (+91 97125 37663, jindalpipefitting@gmail.com)."});$("smN").textContent=""}catch(e){if(!e||e.name!="AbortError"){dlPDF(r.blob,r.fn);$("smN").textContent="Sharing is not available here. PDF saved as "+r.fn+"."}}};
+$("smE").onclick=()=>{const r=mkQuote();dlPDF(r.blob,r.fn);$("smN").textContent="PDF saved as "+r.fn+". In the email, attach this PDF and press send.";location.href="mailto:sales@jindalpipefitting.com?subject="+encodeURIComponent("Quotation Request "+r.ref+" - Jindal Steel & Pipe Fitting")+"&body="+encodeURIComponent(msg()+"\n\nPlease find the quotation PDF attached: "+r.fn)};
+$("smS").onclick=async()=>{const r=mkQuote();try{const f=new File([r.blob],r.fn,{type:"application/pdf"});await navigator.share({files:[f],title:"Quotation Request - Jindal Steel & Pipe Fitting",text:"Quotation request for Jindal Steel & Pipe Fitting (+91 97125 37663, sales@jindalpipefitting.com)."});$("smN").textContent=""}catch(e){if(!e||e.name!="AbortError"){dlPDF(r.blob,r.fn);$("smN").textContent="Sharing is not available here. PDF saved as "+r.fn+"."}}};
 $("smX").onclick=closeSM;$("sm").addEventListener("click",e=>{if(e.target.id=="sm")closeSM()});addEventListener("keydown",e=>{if(e.key=="Escape")closeSM()});
-function sendMail(){if(!needInfo())return;location.href="mailto:jindalpipefitting@gmail.com?subject="+encodeURIComponent("Quotation Request - Jindal Steel & Pipe Fitting")+"&body="+encodeURIComponent(msg())}
+function sendMail(){if(!needInfo())return;location.href="mailto:sales@jindalpipefitting.com?subject="+encodeURIComponent("Quotation Request - Jindal Steel & Pipe Fitting")+"&body="+encodeURIComponent(msg())}
 $("sq").onclick=sendQuote;$("em2").onclick=sendMail;
 
 const hsW=$("hsw"),hsI=$("hsIn"),hsR=$("hsRes");
@@ -375,7 +375,7 @@ function qDraft(n){const l=sp(n);return "Hello Jindal Steel & Pipe Fitting,\n\nI
 function openQC(n){$("qcT").textContent=n;$("qcM").value=qDraft(n);$("qc").classList.add("on")}
 function closeQC(){$("qc").classList.remove("on")}
 $("qcW").onclick=()=>{window.open("https://wa.me/"+PH+"?text="+encodeURIComponent($("qcM").value),"_blank","noopener")};
-$("qcE").onclick=()=>{location.href="mailto:jindalpipefitting@gmail.com?subject="+encodeURIComponent("Quotation Request - "+$("qcT").textContent)+"&body="+encodeURIComponent($("qcM").value)};
+$("qcE").onclick=()=>{location.href="mailto:sales@jindalpipefitting.com?subject="+encodeURIComponent("Quotation Request - "+$("qcT").textContent)+"&body="+encodeURIComponent($("qcM").value)};
 $("qcX").onclick=closeQC;
 $("qc").addEventListener("click",e=>{if(e.target.id=="qc")closeQC()});
 addEventListener("keydown",e=>{if(e.key=="Escape")closeQC()});

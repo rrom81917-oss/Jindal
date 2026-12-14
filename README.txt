@@ -26,13 +26,13 @@ and any browser without WebP, gets the original .jpg. A missing image shows a ne
 SEO / SEARCH DISCOVERABILITY
 ----------------------------
 1. Set your production address BEFORE building:
-     cp .env.example .env.production      then edit SITE_URL=https://www.your-domain.com
-   (or one-off:  SITE_URL=https://www.your-domain.com npm run build)
+     cp .env.example .env.production      then check SITE_URL=https://www.jindalpipefitting.com
+   (or one-off:  SITE_URL=https://www.jindalpipefitting.com npm run build)
 2. npm run build   -> writes public/sitemap.xml + public/robots.txt (prebuild step), builds dist/,
                       then prerenders dist/product/<slug>/, dist/category/<cat>/[<sub>/], dist/products/,
                       dist/technical-catalogue/ ... plus dist/sitemap.xml and dist/robots.txt.
 3. npm run verify:seo -> checks every sitemap URL has a page with canonical, title, description, JSON-LD.
-4. Submit https://www.your-domain.com/sitemap.xml in Google Search Console.
+4. Submit https://www.jindalpipefitting.com/sitemap.xml in Google Search Console.
 Local preview of the production build: SITE_URL=http://localhost:4173 npm run build && npm run preview
 Hash links (#/product/<slug>, #/category/<cat>) are what visitors see in the address bar; search engines
 index the real paths (/product/<slug>/) which the sitemap lists and each page's canonical points to.

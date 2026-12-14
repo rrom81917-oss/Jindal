@@ -17,7 +17,7 @@
   [headers.values]
     Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
 
-# Set SITE_URL in Netlify > Site settings > Environment variables (or in .env.production) before deploying.
+# SITE_URL is read from .env.production (https://www.jindalpipefitting.com). Production is deployed on Cloudflare; public/_headers is the primary headers file and this file mirrors it for Netlify.
 [[headers]]
   for = "/sitemap.xml"
   [headers.values]
